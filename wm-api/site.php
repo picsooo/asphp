@@ -17,6 +17,7 @@ function wm_video(string $url): ?array {
 
 /** Ajouts ponctuels aux sites déjà en ligne (exécutés une seule fois). */
 function wm_site_migrate(): void {
+    wm_site_migrate2();
     if (kv_get('m:videos1')) return;
     $menu = kv_get('c:_menu', ['items' => []]);
     $urls = array_column($menu['items'] ?? [], 'url');
@@ -28,6 +29,19 @@ function wm_site_migrate(): void {
     }
     if (!kv_get('c:videos_page')) kv_set('c:videos_page', ['titre' => 'Nos *vidéos*', 'texte' => 'Conférences, ateliers et temps forts de nos événements, en vidéo.', 'vide' => 'Les vidéos de nos congrès et ateliers seront publiées ici très prochainement.']);
     kv_set('m:videos1', 1);
+}
+function wm_site_migrate2(): void {
+    if (kv_get('m:programme1')) return;
+    $menu = kv_get('c:_menu', ['items' => []]);
+    $urls = array_column($menu['items'] ?? [], 'url');
+    if (!in_array('programme.html', $urls, true)) {
+        $pos = array_search('evenements.html', $urls, true);
+        $pos = $pos === false ? 1 : $pos + 1;
+        array_splice($menu['items'], $pos, 0, [['label' => 'Programme', 'url' => 'programme.html', 'btn' => false, 'cls' => '']]);
+        kv_set('c:_menu', $menu);
+    }
+    if (!kv_get('c:programme_page')) kv_set('c:programme_page', ['titre' => 'Le *programme*', 'texte' => 'Déroulé des sessions, horaires et intervenants de nos événements.', 'vide' => 'Le programme détaillé sera publié ici très prochainement.']);
+    kv_set('m:programme1', 1);
 }
 // Calculs propres au site ASPHP (libellés des événements, couleurs des thématiques)
 function wm_site_compute(array &$d): void {
@@ -64,6 +78,18 @@ function wm_site_compute(array &$d): void {
     foreach ($d['l']['evenements'] as &$e) {
         $n = 0;
         foreach ((array)($e['videos'] ?? []) as $u) { $p = wm_video((string)$u); if (!$p) continue; $n++; $all[] = $p + ['titre' => $e['court'] . (count((array)$e['videos']) > 1 ? ' — vidéo ' . $n : ''), 'description' => '', 'ev' => $e['id'], 'ev_titre' => $e['court'], 'ev_date' => $e['d_pill']]; }
+        // Programme : lignes regroupées par jour + PDF
+        $days = [];
+        foreach ((array)($e['programme'] ?? []) as $r) {
+            if (trim(($r['titre'] ?? '') . ($r['heure'] ?? '')) === '') continue;
+            $j = trim((string)($r['jour'] ?? ''));
+            if (!$days || end($days)['jour'] !== $j) $days[] = ['jour' => $j, 'items' => []];
+            $days[count($days) - 1]['items'][] = ['heure' => trim((string)($r['heure'] ?? '')), 'titre' => trim((string)($r['titre'] ?? '')), 'intervenant' => trim((string)($r['intervenant'] ?? ''))];
+        }
+        $e['prog_days'] = $days;
+        $e['prog_pdf'] = (string)($e['programme_pdf'] ?? '');
+        $e['has_prog'] = (bool)$days || $e['prog_pdf'] !== '';
+        unset($e['programme'], $e['programme_pdf']);
         $e['vids_count'] = count(array_filter($all, fn($x) => $x['ev'] === $e['id']));
         $e['has_vids'] = $e['vids_count'] > 0;
         unset($e['videos']);
@@ -72,6 +98,8 @@ function wm_site_compute(array &$d): void {
     foreach ($all as $i => &$v) { $v['n'] = $i; $v['has_thumb'] = $v['thumb'] !== ''; }
     unset($v);
     $d['l']['videos_all'] = $all;
+    $d['l']['prog_events'] = array_values(array_filter($d['l']['evenements'], fn($e) => $e['has_prog']));
+    $d['c']['prog_count'] = count($d['l']['prog_events']);
     $d['c']['videos_count'] = count($all);
     unset($d['l']['videos']);
     $col = ['bile' => '#3a9b68', 'pancreas' => '#d6a92b', 'foie' => '#b24a2a'];

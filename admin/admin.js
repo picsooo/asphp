@@ -99,7 +99,7 @@ const refLabel = (coll, id) => { const c = S.schema.collections[coll]; const it 
 function fieldHTML(f, v) {
   const t = f.type || 'text', hint = f.hint ? `<div class="rich-hint">${esc(f.hint)}</div>` : '';
   const lab = `<span>${esc(f.label)}${f.required ? ' *' : ''}</span>`;
-  const wide = ['textarea', 'rich', 'list', 'rows', 'images', 'image'].includes(t) ? ' full' : '';
+  const wide = ['textarea', 'rich', 'list', 'rows', 'images', 'image', 'pdf'].includes(t) ? ' full' : '';
   let inner;
   switch (t) {
     case 'textarea': inner = `<textarea data-in>${esc(v)}</textarea>`; break;
@@ -110,6 +110,7 @@ function fieldHTML(f, v) {
     case 'bool': return `<label class="f${wide}" data-f="${f.k}"><span class="chk"><input type="checkbox" data-in ${v ? 'checked' : ''}> ${esc(f.label)}</span>${hint}</label>`;
     case 'html': v = String(v || '').replace(/src="(uploads\/)/g, 'src="../$1'); inner = `<div class="rte" data-rte><div class="rte-bar">${RTE.map(([c, l, t]) => `<button type="button" data-cmd="${c}" title="${t}">${l}</button>`).join('')}</div><div class="rte-ed" contenteditable="true">${v || ''}</div></div>`; break;
     case 'link': inner = linkHTML(v); break;
+    case 'pdf': inner = `<div class="pdfw" data-pdf="${esc(v || '')}"></div>`; break;
     case 'select': inner = `<select data-in>${f.options.map(o => { const [k, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}" ${String(v) === String(k) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`; break;
     case 'ref': inner = `<select data-in><option value="">—</option>${(S.refs[f.coll] || []).map(it => `<option value="${esc(it.id)}" ${v === it.id ? 'selected' : ''}>${esc(it[S.schema.collections[f.coll].title])}</option>`).join('')}</select>`; break;
     case 'image': inner = `<div class="imgs" data-img="${esc(v || '')}">${v ? `<div class="im"><img src="${img(v)}" alt=""><button type="button" data-rm>×</button></div>` : ''}<label class="add">${v ? 'Remplacer' : '+ Ajouter<br>une photo'}<input type="file" accept="image/*" hidden></label></div>`; break;
@@ -138,6 +139,20 @@ function linkHTML(v) {
 }
 function formHTML(fields, data) { return `<div class="fg">${fields.map(f => fieldHTML(f, (data || {})[f.k] ?? (f.type === 'bool' ? false : ''))).join('')}</div>`; }
 function bindForm(box) {
+  $$('[data-pdf]', box).forEach(w => {
+    const set = p => {
+      w.dataset.pdf = p;
+      w.innerHTML = (p ? `<a class="btn ghost sm" href="${img(p)}" target="_blank" rel="noopener">${ic('file')}${esc(p.split('/').pop())}</a><button type="button" class="btn ghost sm" data-rmpdf>Retirer</button>` : '<span class="muted small">Aucun PDF</span>')
+        + `<label class="btn sm">${p ? 'Remplacer' : '+ Ajouter un PDF'}<input type="file" accept="application/pdf,.pdf" hidden></label>`;
+      const rm = $('[data-rmpdf]', w); if (rm) rm.onclick = () => set('');
+      $('input[type=file]', w).onchange = async e => {
+        const f = e.target.files[0]; if (!f) return;
+        const fd = new FormData(); fd.append('f', f);
+        try { toast('Envoi du PDF…'); set((await api('upload_doc', fd)).path); toast('PDF envoyé'); } catch (err) { toast(err.message, 1); }
+      };
+    };
+    set(w.dataset.pdf);
+  });
   $$('[data-img]', box).forEach(w => {
     const set = p => { w.dataset.img = p; w.innerHTML = p ? `<div class="im"><img src="${img(p)}" alt=""><button type="button" data-rm>×</button></div><label class="add">Remplacer<input type="file" accept="image/*" hidden></label>` : `<label class="add">+ Ajouter<br>une photo<input type="file" accept="image/*" hidden></label>`; hook(); };
     const hook = () => {
@@ -189,6 +204,7 @@ function readForm(fields, box) {
     const t = f.type || 'text';
     if (t === 'bool') out[f.k] = $('[data-in]', w).checked;
     else if (t === 'image') out[f.k] = $('[data-img]', w).dataset.img;
+    else if (t === 'pdf') out[f.k] = $('[data-pdf]', w).dataset.pdf;
     else if (t === 'images') out[f.k] = JSON.parse($('[data-imgs]', w).dataset.imgs);
     else if (t === 'list') out[f.k] = $$('[data-list] input', w).map(i => i.value).filter(x => x.trim());
     else if (t === 'rows') out[f.k] = $$('[data-rowsf] .row', w).map(r => Object.fromEntries($$('[data-sk]', r).map(i => [i.dataset.sk, i.value])));

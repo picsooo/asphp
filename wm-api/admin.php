@@ -203,6 +203,18 @@ case 'password': {
     $pdo->prepare('UPDATE wm_admins SET pass=? WHERE id=?')->execute([password_hash((string)$b['new'], PASSWORD_DEFAULT), $u['id']]);
     json_out(['ok' => true]);
 }
+case 'upload_doc': {
+    if (empty($_FILES['f']) || $_FILES['f']['error'] !== UPLOAD_ERR_OK) fail("Échec de l'envoi du fichier");
+    if ($_FILES['f']['size'] > 15 * 1048576) fail('Fichier trop lourd (15 Mo max)');
+    $head = (string)file_get_contents($_FILES['f']['tmp_name'], false, null, 0, 5);
+    if ($head !== '%PDF-') fail('Format accepté : PDF');
+    $dir = dirname(__DIR__) . '/uploads/docs';
+    if (!is_dir($dir)) { mkdir($dir, 0755, true); @file_put_contents("$dir/index.html", ''); }
+    $base = substr(slugify(pathinfo((string)$_FILES['f']['name'], PATHINFO_FILENAME)) ?: 'document', 0, 50);
+    $name = $base . '-' . bin2hex(random_bytes(3)) . '.pdf';
+    if (!move_uploaded_file($_FILES['f']['tmp_name'], "$dir/$name")) fail("Échec de l'enregistrement");
+    json_out(['ok' => true, 'path' => "uploads/docs/$name"]);
+}
 case 'upload': {
     if (empty($_FILES['f']) || $_FILES['f']['error'] !== UPLOAD_ERR_OK) fail("Échec de l'envoi de l'image");
     if ($_FILES['f']['size'] > 10 * 1048576) fail('Image trop lourde (10 Mo max)');

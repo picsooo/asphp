@@ -119,6 +119,7 @@ function clean_field(array $f, $v) {
             }
             return $out;
         case 'html': return clean_html((string)$v);
+        case 'pdf': $v = trim((string)$v); return preg_match('~^uploads/docs/[a-z0-9-]{1,80}\.pdf$~', $v) ? $v : '';
         case 'link': $v = trim((string)$v); return ($v !== '' && !preg_match('~^\s*(javascript|data|vbscript):~i', $v) && preg_match('~^(https?://|mailto:|tel:|[a-z0-9_\-./?=&%#]+$)~i', $v)) ? mb_substr($v, 0, 500) : '';
         case 'select': $vals = array_map(fn($o) => is_array($o) ? (string)$o[0] : (string)$o, $f['options'] ?? []); return in_array((string)$v, $vals, true) ? (string)$v : ($vals[0] ?? '');
         default: return mb_substr(trim((string)$v), 0, ($t === 'textarea' || $t === 'rich') ? 5000 : 1000);

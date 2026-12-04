@@ -191,3 +191,17 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Programme : filtre par événement (?ev=) */
+(function () {
+  function init() {
+    var list = document.querySelector('.prog-list'); if (!list) return;
+    var ev = new URLSearchParams(location.search).get('ev'); if (!ev) return;
+    var cards = [].slice.call(list.querySelectorAll('.prog')), name = '';
+    cards.forEach(function (c) { if (c.getAttribute('data-ev') === ev) name = c.getAttribute('data-evname'); });
+    if (!name) return;
+    cards.forEach(function (c) { if (c.getAttribute('data-ev') !== ev) c.style.display = 'none'; });
+    var f = document.querySelector('.vfilter'); f.hidden = false; f.querySelector('.vf-name').textContent = name;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

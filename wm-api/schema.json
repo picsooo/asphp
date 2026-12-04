@@ -232,6 +232,36 @@
      "label": "Vidéos de l'événement",
      "type": "list",
      "hint": "Collez un lien YouTube, Facebook ou Vimeo par ligne. Elles s'affichent sur la page Vidéos et sur la carte de l'événement."
+    },
+    {
+     "k": "programme",
+     "label": "Programme",
+     "type": "rows",
+     "hint": "Une ligne par intervention. Indiquez le jour (ex. « Jour 1 — 24 déc. ») pour regrouper les lignes.",
+     "fields": [
+      {
+       "k": "jour",
+       "label": "Jour"
+      },
+      {
+       "k": "heure",
+       "label": "Heure"
+      },
+      {
+       "k": "titre",
+       "label": "Intitulé"
+      },
+      {
+       "k": "intervenant",
+       "label": "Intervenant(s)"
+      }
+     ]
+    },
+    {
+     "k": "programme_pdf",
+     "label": "Programme en PDF",
+     "type": "pdf",
+     "hint": "Facultatif : le PDF est proposé en téléchargement sur le site."
     }
    ]
   },
@@ -659,6 +689,32 @@
    ]
   },
   {
+   "label": "Page Programme",
+   "sections": [
+    {
+     "k": "programme_page",
+     "label": "En-tête de la page",
+     "fields": [
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      },
+      {
+       "k": "vide",
+       "label": "Message quand aucun programme n'est publié",
+       "type": "textarea"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "label": "Page Vidéos",
    "sections": [
     {
@@ -771,6 +827,10 @@
   [
    "evenements.html",
    "Événements"
+  ],
+  [
+   "programme.html",
+   "Programme"
   ],
   [
    "videos.html",

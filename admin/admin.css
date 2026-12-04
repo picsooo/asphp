@@ -89,6 +89,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .err-box{background:var(--red-soft);color:var(--red);padding:10px 12px;border-radius:8px;font-weight:600;font-size:14px;margin-bottom:12px}
 .stockin{width:80px;padding:5px 7px}
 .row{grid-template-columns:var(--cols)}
+.pdfw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pdfw label{cursor:pointer}
 .top .burger{display:none}
 .ml{display:block;min-width:0}.ml small{display:none}
 .tabbar,.mo{display:none}
