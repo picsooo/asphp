@@ -30,7 +30,49 @@ $pdo = db();
 $findSec = function (string $k) use ($S) { foreach ($S['pages'] as $p) foreach ($p['sections'] as $s) if ($s['k'] === $k) return $s; return null; };
 
 switch ($a) {
-case 'me': json_out(['ok' => true, 'user' => $_SESSION['user'], 'schema' => $S, 'maquette' => (bool)kv_get('set:maquette', true)]);
+case 'me': json_out(['ok' => true, 'user' => $_SESSION['user'], 'schema' => $S, 'blocks' => wm_blocks(), 'maquette' => (bool)kv_get('set:maquette', true)]);
+
+// ---------------------------------------------------------------- Webminds CMS
+case 'cms_list': { $k = $_GET['k'] === 'posts' ? 'posts' : 'pages'; json_out(['ok' => true, 'rows' => cms_rows($k, true)]); }
+case 'cms_save': {
+    $k = ($b['k'] ?? '') === 'posts' ? 'posts' : 'pages';
+    $d = (array)($b['data'] ?? []);
+    $titre = mb_substr(trim((string)($d['titre'] ?? '')), 0, 200);
+    if ($titre === '') fail('Le titre est obligatoire');
+    $data = ['titre' => $titre, 'seo' => mb_substr(trim((string)($d['seo'] ?? '')), 0, 300)];
+    if ($k === 'pages') $data['blocks'] = clean_blocks($d['blocks'] ?? []);
+    else {
+        $data['date'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($d['date'] ?? '')) ? $d['date'] : date('Y-m-d');
+        $data['categorie'] = mb_substr(trim((string)($d['categorie'] ?? '')), 0, 80);
+        $data['image'] = (string)($d['image'] ?? '');
+        $data['extrait'] = mb_substr(trim((string)($d['extrait'] ?? '')), 0, 600);
+        $data['contenu'] = clean_html((string)($d['contenu'] ?? ''));
+    }
+    $id = (int)($b['_id'] ?? 0);
+    $slug = slugify((string)($d['slug'] ?? '')) ?: slugify($titre) ?: $k;
+    $base = $slug; $i = 2;
+    $chk = $pdo->prepare('SELECT 1 FROM wm_items WHERE coll=? AND slug=? AND id<>?');
+    while (true) { $chk->execute(['_' . $k, $slug, $id]); if (!$chk->fetch()) break; $slug = $base . '-' . $i++; }
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+    $pub = empty($d['published']) ? 0 : 1;
+    if ($id) $pdo->prepare('UPDATE wm_items SET slug=?, data=?, active=?, updated=? WHERE id=? AND coll=?')->execute([$slug, $json, $pub, time(), $id, '_' . $k]);
+    else { $pdo->prepare('INSERT INTO wm_items (coll,slug,data,sort,active,updated) VALUES (?,?,?,?,?,?)')->execute(['_' . $k, $slug, $json, 0, $pub, time()]); $id = (int)$pdo->lastInsertId(); }
+    json_out(['ok' => true, 'slug' => $slug, '_id' => $id]);
+}
+case 'cms_delete': { $pdo->prepare("DELETE FROM wm_items WHERE id=? AND coll IN ('_pages','_posts')")->execute([(int)($b['_id'] ?? 0)]); json_out(['ok' => true]); }
+case 'menu': json_out(['ok' => true, 'menu' => kv_get('c:_menu', ['items' => []]), 'pages' => array_map(fn($p) => ['slug' => $p['slug'], 'titre' => $p['titre']], cms_rows('pages', true))]);
+case 'menu_save': {
+    $items = [];
+    $lf = ['type' => 'link'];
+    foreach ((array)($b['items'] ?? []) as $it) {
+        $lab = mb_substr(trim((string)($it['label'] ?? '')), 0, 60);
+        $url = clean_field($lf, $it['url'] ?? '');
+        if ($lab === '' || $url === '') continue;
+        $items[] = ['label' => $lab, 'url' => $url, 'btn' => !empty($it['btn']), 'cls' => !empty($it['btn']) ? 'btn' : ''];
+    }
+    kv_set('c:_menu', ['items' => $items]);
+    json_out(['ok' => true]);
+}
 
 case 'stats': {
     $out = ['forms' => []];

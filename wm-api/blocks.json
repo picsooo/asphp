@@ -1,0 +1,60 @@
+{
+  "hero": {"label": "Bannière", "desc": "Grand titre sur une photo, avec un bouton", "fields": [
+    {"k": "image", "label": "Photo de fond", "type": "image"},
+    {"k": "surtitre", "label": "Surtitre"},
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "texte", "label": "Texte", "type": "textarea"},
+    {"k": "bouton", "label": "Texte du bouton"},
+    {"k": "lien", "label": "Lien du bouton", "type": "link"}
+  ]},
+  "texte": {"label": "Texte", "desc": "Un titre et un texte mis en forme", "fields": [
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "contenu", "label": "Contenu", "type": "html"}
+  ]},
+  "texte_image": {"label": "Texte + photo", "desc": "Texte à côté d'une photo", "fields": [
+    {"k": "image", "label": "Photo", "type": "image"},
+    {"k": "position", "label": "Photo à", "type": "select", "options": [["droite", "Droite"], ["gauche", "Gauche"]]},
+    {"k": "surtitre", "label": "Surtitre"},
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "contenu", "label": "Contenu", "type": "html"},
+    {"k": "bouton", "label": "Texte du bouton"},
+    {"k": "lien", "label": "Lien du bouton", "type": "link"}
+  ]},
+  "cartes": {"label": "Cartes", "desc": "Services, avantages, étapes… en grille", "fields": [
+    {"k": "titre", "label": "Titre de la section", "type": "rich"},
+    {"k": "intro", "label": "Introduction", "type": "textarea"},
+    {"k": "cartes", "label": "Cartes", "type": "rows", "fields": [{"k": "titre", "label": "Titre"}, {"k": "texte", "label": "Texte", "type": "textarea"}]}
+  ]},
+  "galerie": {"label": "Galerie photos", "desc": "Photos en grille, agrandissables", "fields": [
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "photos", "label": "Photos", "type": "images"}
+  ]},
+  "chiffres": {"label": "Chiffres clés", "desc": "3 ou 4 grands nombres", "fields": [
+    {"k": "items", "label": "Chiffres", "type": "rows", "fields": [{"k": "valeur", "label": "Nombre (ex. 25+)"}, {"k": "libelle", "label": "Libellé"}]}
+  ]},
+  "faq": {"label": "Questions fréquentes", "desc": "Questions / réponses dépliables", "fields": [
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "items", "label": "Questions", "type": "rows", "fields": [{"k": "question", "label": "Question"}, {"k": "reponse", "label": "Réponse", "type": "textarea"}]}
+  ]},
+  "citation": {"label": "Citation", "desc": "Une phrase mise en avant", "fields": [
+    {"k": "texte", "label": "Citation", "type": "textarea"},
+    {"k": "auteur", "label": "Auteur"}
+  ]},
+  "video": {"label": "Vidéo YouTube", "desc": "Une vidéo intégrée", "fields": [
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "url", "label": "Lien YouTube", "type": "url"}
+  ]},
+  "cta": {"label": "Appel à l'action", "desc": "Bandeau coloré avec un bouton", "fields": [
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "texte", "label": "Texte", "type": "textarea"},
+    {"k": "bouton", "label": "Texte du bouton"},
+    {"k": "lien", "label": "Lien du bouton", "type": "link"}
+  ]},
+  "contact": {"label": "Coordonnées", "desc": "Téléphone, e-mail, adresse, carte", "fields": [
+    {"k": "titre", "label": "Titre", "type": "rich"},
+    {"k": "tel", "label": "Téléphone"},
+    {"k": "email", "label": "E-mail"},
+    {"k": "adresse", "label": "Adresse", "type": "textarea"},
+    {"k": "carte", "label": "Afficher la carte Google Maps", "type": "bool"}
+  ]}
+}

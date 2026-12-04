@@ -77,6 +77,9 @@ function public_content(): array {
     foreach ($S['pages'] as $p) foreach ($p['sections'] as $sec) $c[$sec['k']] = kv_get('c:' . $sec['k'], []);
     $l = [];
     foreach ($S['collections'] as $k => $_) $l[$k] = array_map(function ($it) { unset($it['_id'], $it['_active']); return $it; }, items($k));
+    $c['_menu'] = kv_get('c:_menu', ['items' => []]);
+    $l['_posts'] = array_map(function ($p) { unset($p['contenu'], $p['_id']); return $p; }, cms_rows('posts'));
+    $l['_pages'] = array_map(fn($p) => ['slug' => $p['slug'], 'titre' => $p['titre']], cms_rows('pages'));
     $out = ['c' => $c, 'l' => $l, 'set' => ['maquette' => (bool)kv_get('set:maquette', true)]];
     if (is_file(__DIR__ . '/site.php')) { require_once __DIR__ . '/site.php'; if (function_exists('wm_site_compute')) wm_site_compute($out); }
     return $out;
@@ -114,7 +117,77 @@ function clean_field(array $f, $v) {
                 if (implode('', array_map(fn($x) => is_array($x) ? json_encode($x) : (string)$x, $r)) !== '') $out[] = $r;
             }
             return $out;
+        case 'html': return clean_html((string)$v);
+        case 'link': $v = trim((string)$v); return ($v !== '' && !preg_match('~^\s*(javascript|data|vbscript):~i', $v) && preg_match('~^(https?://|mailto:|tel:|[a-z0-9_\-./?=&%#]+$)~i', $v)) ? mb_substr($v, 0, 500) : '';
         case 'select': $vals = array_map(fn($o) => is_array($o) ? (string)$o[0] : (string)$o, $f['options'] ?? []); return in_array((string)$v, $vals, true) ? (string)$v : ($vals[0] ?? '');
         default: return mb_substr(trim((string)$v), 0, ($t === 'textarea' || $t === 'rich') ? 5000 : 1000);
     }
+}
+
+/** Nettoie le HTML de l'éditeur de texte : balises et attributs autorisés uniquement. */
+function clean_html(string $html): string {
+    $html = trim($html);
+    if ($html === '') return '';
+    $allowed = ['p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 'h2' => [], 'h3' => [], 'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => [], 'a' => ['href'], 'img' => ['src', 'alt']];
+    $doc = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8"><div id="r">' . mb_substr($html, 0, 100000) . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    $out = new DOMDocument();
+    $walk = function (DOMNode $src, DOMNode $dst) use (&$walk, $allowed, $out) {
+        foreach (iterator_to_array($src->childNodes) as $n) {
+            if ($n instanceof DOMText) { $dst->appendChild($out->createTextNode($n->nodeValue)); continue; }
+            if (!($n instanceof DOMElement)) continue;
+            $tag = strtolower($n->tagName);
+            if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'form'], true)) continue;
+            if ($tag === 'div') $tag = 'p';
+            if (!isset($allowed[$tag])) { $walk($n, $dst); continue; }
+            $el = $out->createElement($tag);
+            foreach ($allowed[$tag] as $at) {
+                $v = trim($n->getAttribute($at));
+                if ($v === '') continue;
+                if (in_array($at, ['href', 'src'], true) && (preg_match('#^\s*(javascript|data|vbscript):#i', $v))) continue;
+                $el->setAttribute($at, $v);
+            }
+            if ($tag === 'a') { $el->setAttribute('rel', 'noopener'); if (preg_match('#^https?://#i', $el->getAttribute('href'))) $el->setAttribute('target', '_blank'); }
+            $dst->appendChild($el);
+            $walk($n, $el);
+        }
+    };
+    $root = $doc->getElementById('r');
+    $wrap = $out->createElement('div');
+    $out->appendChild($wrap);
+    if ($root) $walk($root, $wrap);
+    $res = '';
+    foreach ($wrap->childNodes as $c) $res .= $out->saveHTML($c);
+    return trim(preg_replace('#<p>\s*</p>#', '', $res));
+}
+
+// ---------------------------------------------------------------- Webminds CMS : pages, articles, menu
+function wm_blocks(): array { static $b = null; return $b ??= json_decode(file_get_contents(__DIR__ . '/blocks.json'), true); }
+
+function clean_blocks($blocks): array {
+    $B = wm_blocks(); $out = [];
+    foreach ((array)$blocks as $bl) {
+        $t = (string)($bl['t'] ?? '');
+        if (!isset($B[$t])) continue;
+        $d = [];
+        foreach ($B[$t]['fields'] as $f) $d[$f['k']] = clean_field($f, $bl['d'][$f['k']] ?? null);
+        $out[] = ['t' => $t, 'd' => $d];
+    }
+    return $out;
+}
+
+/** kind = pages | posts */
+function cms_rows(string $kind, bool $all = false): array {
+    $s = db()->prepare('SELECT * FROM wm_items WHERE coll=?' . ($all ? '' : ' AND active=1') . ' ORDER BY ' . ($kind === 'posts' ? 'sort DESC, id DESC' : 'sort, id'));
+    $s->execute(['_' . $kind]);
+    $out = [];
+    foreach ($s as $r) { $d = json_decode($r['data'], true) ?: []; $d['slug'] = $r['slug']; $d['_id'] = (int)$r['id']; $d['published'] = (bool)$r['active']; $d['updated'] = (int)$r['updated']; $out[] = $d; }
+    if ($kind === 'posts') usort($out, fn($a, $b) => strcmp($b['date'] ?? '', $a['date'] ?? ''));
+    return $out;
+}
+function cms_one(string $kind, string $slug, bool $all = false): ?array {
+    foreach (cms_rows($kind, $all) as $r) if ($r['slug'] === $slug) return $r;
+    return null;
 }

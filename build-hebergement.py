@@ -11,7 +11,7 @@ for f in os.listdir(os.path.join(ROOT, 'v2')):
     else: shutil.copy(src, DIST)
 for d in ['img', 'admin', 'uploads']: shutil.copytree(os.path.join(ROOT, d), os.path.join(DIST, d))
 os.makedirs(os.path.join(DIST, 'assets'))
-for f in ['wm.js', 'site.js', 'protect.js']: shutil.copy(os.path.join(ROOT, 'assets', f), os.path.join(DIST, 'assets'))
+for f in ['wm.js', 'wm-blocks.js', 'wm-blocks.css', 'site.js', 'protect.js']: shutil.copy(os.path.join(ROOT, 'assets', f), os.path.join(DIST, 'assets'))
 shutil.copytree(os.path.join(ROOT, 'wm-api'), os.path.join(DIST, 'wm-api'), ignore=lambda d, n: [x for x in n if x.startswith('.ht.') or x.startswith('rl_') or x == 'files'])
 sc = os.path.join(DIST, 'wm-api', 'schema.json'); txt = open(sc).read().replace('"../v2/index.html"', '"../index.html"'); open(sc, 'w').write(txt)
 z = os.path.join(ROOT, 'asphp-site.zip')

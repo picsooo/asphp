@@ -15,6 +15,7 @@ const I = {
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', dl: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/>', file: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/>'
 };
+I.blog = '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'; I.menu2 = '<path d="M4 6h16M4 12h10M4 18h7"/>'; I.layers = '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>';
 const ic = n => `<svg class="i" viewBox="0 0 24 24">${I[n] || I.page}</svg>`;
 
 async function api(a, data, q = '') {
@@ -44,7 +45,7 @@ function render() {
   const pages = sc.pages.map((p, i) => ['page:' + i, p.label, 'page']);
   const a = ([k, l, i]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}${esc(l)}</a>`;
   $('#app').innerHTML = `<div class="shell"><aside class="side" id="side"><div class="logo">${esc(sc.site)}<small>Administration</small></div>
-   <nav>${nav.map(a).join('')}<div class="grp">Rubriques</div>${colls.map(a).join('')}<div class="grp">Contenu des pages</div>${pages.map(a).join('')}<div class="grp">Compte</div>${a(['settings', 'Réglages', 'set'])}</nav>
+   <nav>${nav.map(a).join('')}${sc.cms ? `<div class="grp">Webminds CMS</div>${sc.cms.pages ? a(['pages', 'Pages', 'layers']) : ''}${sc.cms.blog ? a(['posts', sc.cms.blog_label || 'Articles', 'blog']) : ''}${sc.cms.menu ? a(['menu', 'Menu du site', 'menu2']) : ''}` : ''}<div class="grp">Rubriques</div>${colls.map(a).join('')}<div class="grp">Contenu des pages</div>${pages.map(a).join('')}<div class="grp">Compte</div>${a(['settings', 'Réglages', 'set'])}</nav>
    <div class="bot"><a href="${esc(sc.site_url || '../index.html')}" target="_blank">Voir le site ↗</a><a href="#" id="logout">Déconnexion (${esc(S.user)})</a></div></aside>
    <main class="main" id="main"><div class="empty">Chargement…</div></main></div>`;
   $('#logout').onclick = async e => { e.preventDefault(); await api('logout', {}); S.user = null; render(); };
@@ -78,6 +79,7 @@ function drawer(title, body, actions = '') {
 
 // ------------------------------------------------------------------ Champs générés depuis le schéma
 async function loadRefs(fields) {
+  if (fields.some(f => f.type === 'link') && !S.cmsPages && S.schema.cms) await loadCmsPages();
   for (const f of fields) if (f.type === 'ref' && !S.refs[f.coll]) S.refs[f.coll] = (await api('items', null, `&c=${f.coll}`)).items;
 }
 const refLabel = (coll, id) => { const c = S.schema.collections[coll]; const it = (S.refs[coll] || []).find(x => x.id === id); return it ? it[c.title] : id; };
@@ -93,6 +95,8 @@ function fieldHTML(f, v) {
     case 'date': inner = `<input class="inp" type="date" data-in value="${esc(v)}">`; break;
     case 'datetime': inner = `<input class="inp" type="datetime-local" data-in value="${esc(v)}">`; break;
     case 'bool': return `<label class="f${wide}" data-f="${f.k}"><span class="chk"><input type="checkbox" data-in ${v ? 'checked' : ''}> ${esc(f.label)}</span>${hint}</label>`;
+    case 'html': v = String(v || '').replace(/src="(uploads\/)/g, 'src="../$1'); inner = `<div class="rte" data-rte><div class="rte-bar">${RTE.map(([c, l, t]) => `<button type="button" data-cmd="${c}" title="${t}">${l}</button>`).join('')}</div><div class="rte-ed" contenteditable="true">${v || ''}</div></div>`; break;
+    case 'link': inner = linkHTML(v); break;
     case 'select': inner = `<select data-in>${f.options.map(o => { const [k, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}" ${String(v) === String(k) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`; break;
     case 'ref': inner = `<select data-in><option value="">—</option>${(S.refs[f.coll] || []).map(it => `<option value="${esc(it.id)}" ${v === it.id ? 'selected' : ''}>${esc(it[S.schema.collections[f.coll].title])}</option>`).join('')}</select>`; break;
     case 'image': inner = `<div class="imgs" data-img="${esc(v || '')}">${v ? `<div class="im"><img src="${img(v)}" alt=""><button type="button" data-rm>×</button></div>` : ''}<label class="add">${v ? 'Remplacer' : '+ Ajouter<br>une photo'}<input type="file" accept="image/*" hidden></label></div>`; break;
@@ -108,6 +112,16 @@ function fieldHTML(f, v) {
     default: inner = `<input class="inp" type="${t === 'email' ? 'email' : t === 'url' ? 'url' : 'text'}" data-in value="${esc(v)}">`;
   }
   return `<div class="f${wide}" data-f="${f.k}">${lab}${inner}${t !== 'rich' ? hint : ''}</div>`;
+}
+const RTE = [['h2', 'T1', 'Titre'], ['h3', 'T2', 'Sous-titre'], ['bold', '<b>G</b>', 'Gras'], ['italic', '<i>I</i>', 'Italique'], ['ul', '• Liste', 'Liste à puces'], ['ol', '1. Liste', 'Liste numérotée'], ['quote', '❝', 'Citation'], ['link', '🔗 Lien', 'Lien'], ['img', '🖼 Image', 'Insérer une image'], ['clear', '⌫', 'Effacer la mise en forme']];
+function linkOptions() {
+  const sc = S.schema, o = (sc.site_pages || []).map(([u, l]) => [u, l]);
+  (S.cmsPages || []).forEach(p => o.push(['page.html?p=' + p.slug, 'Page : ' + p.titre]));
+  return o;
+}
+function linkHTML(v) {
+  const opts = linkOptions(), known = opts.some(o => o[0] === v);
+  return `<div class="lnk" data-link><select>${opts.map(([u, l]) => `<option value="${esc(u)}" ${u === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}<option value="__" ${v && !known ? 'selected' : ''}>Autre lien (adresse web, téléphone…)</option><option value="" ${!v ? 'selected' : ''}>— Aucun lien —</option></select><input class="inp" placeholder="https://… ou tel:0550…" value="${esc(known ? '' : v || '')}" ${v && !known ? '' : 'hidden'} style="margin-top:6px"></div>`;
 }
 function formHTML(fields, data) { return `<div class="fg">${fields.map(f => fieldHTML(f, (data || {})[f.k] ?? (f.type === 'bool' ? false : ''))).join('')}</div>`; }
 function bindForm(box) {
@@ -129,6 +143,27 @@ function bindForm(box) {
     };
     hook();
   });
+  $$('[data-rte]', box).forEach(w => {
+    const ed = $('.rte-ed', w);
+    ed.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+    $$('[data-cmd]', w).forEach(b => b.onmousedown = e => {
+      e.preventDefault(); ed.focus();
+      const c = b.dataset.cmd;
+      if (c === 'h2' || c === 'h3') document.execCommand('formatBlock', false, document.queryCommandValue('formatBlock').toLowerCase() === c ? 'p' : c);
+      else if (c === 'quote') document.execCommand('formatBlock', false, 'blockquote');
+      else if (c === 'ul') document.execCommand('insertUnorderedList');
+      else if (c === 'ol') document.execCommand('insertOrderedList');
+      else if (c === 'link') { const u = prompt('Adresse du lien (https://…)'); if (u) document.execCommand('createLink', false, u); }
+      else if (c === 'clear') { document.execCommand('removeFormat'); document.execCommand('formatBlock', false, 'p'); }
+      else if (c === 'img') {
+        const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*';
+        const sel = window.getSelection(), rng = sel.rangeCount ? sel.getRangeAt(0) : null;
+        fi.onchange = async () => { try { const p = await upload(fi.files[0]); ed.focus(); if (rng) { sel.removeAllRanges(); sel.addRange(rng); } document.execCommand('insertHTML', false, `<img src="../${p}" alt="">`); } catch (err) { toast(err.message, 1); } };
+        fi.click();
+      } else document.execCommand(c);
+    });
+  });
+  $$('[data-link]', box).forEach(w => { const sel = $('select', w), inp = $('input', w); sel.onchange = () => { inp.hidden = sel.value !== '__'; if (!inp.hidden) inp.focus(); }; });
   const delB = () => $$('.rows .del', box).forEach(b => b.onclick = () => b.parentNode.remove());
   $$('[data-addl]', box).forEach(b => b.onclick = () => { b.previousElementSibling.insertAdjacentHTML('beforeend', '<div class="row" style="grid-template-columns:1fr 30px"><input class="inp"><button type="button" class="del">×</button></div>'); delB(); });
   $$('[data-addr]', box).forEach(b => b.onclick = () => { b.previousElementSibling.appendChild(b.nextElementSibling.content.cloneNode(true)); delB(); });
@@ -144,6 +179,8 @@ function readForm(fields, box) {
     else if (t === 'images') out[f.k] = JSON.parse($('[data-imgs]', w).dataset.imgs);
     else if (t === 'list') out[f.k] = $$('[data-list] input', w).map(i => i.value).filter(x => x.trim());
     else if (t === 'rows') out[f.k] = $$('[data-rowsf] .row', w).map(r => Object.fromEntries($$('[data-sk]', r).map(i => [i.dataset.sk, i.value])));
+    else if (t === 'html') out[f.k] = $('.rte-ed', w).innerHTML.replace(/src="\.\.\/(uploads\/)/g, 'src="$1');
+    else if (t === 'link') { const sel = $('select', w); out[f.k] = sel.value === '__' ? $('input', w).value.trim() : sel.value; }
     else out[f.k] = $('[data-in]', w).value;
   });
   return out;
@@ -237,6 +274,7 @@ function editItem(k, it) {
 // ------------------------------------------------------------------ Contenu des pages
 async function vPage(i) {
   const P = S.schema.pages[+i];
+  if (S.schema.cms && !S.cmsPages) await loadCmsPages();
   for (const sec of P.sections) await loadRefs(sec.fields);
   const datas = await Promise.all(P.sections.map(sec => api('section', null, `&k=${sec.k}`)));
   $('#main').innerHTML = head(esc(P.label)) + `<div class="secs">${P.sections.map((sec, n) => `<div class="card" data-sec="${sec.k}"><h2>${esc(sec.label)}</h2>${formHTML(sec.fields, datas[n].data)}<div class="bar" style="margin:14px 0 0;justify-content:flex-end"><button class="btn" data-save>Enregistrer</button></div></div>`).join('')}</div>`;
@@ -256,9 +294,100 @@ async function vSettings() {
   $('#pwb').onclick = () => run(() => api('password', { old: $('#pw0').value, new: $('#pw1').value }), 'Mot de passe changé').then(() => { $('#pw0').value = $('#pw1').value = ''; });
 }
 
-const VIEWS = { dash: vDash, form: vForm, coll: vColl, page: vPage, settings: vSettings };
+// ------------------------------------------------------------------ Webminds CMS : pages à blocs
+async function loadCmsPages() { S.cmsPages = (await api('cms_list', null, '&k=pages')).rows; return S.cmsPages; }
+async function vPages() {
+  const rows = await loadCmsPages();
+  $('#main').innerHTML = head('Pages', `<button class="btn" id="add">${ic('plus')}Nouvelle page</button>`) + `
+   <p class="hint" style="margin-bottom:12px">Créez des pages en empilant des blocs (bannière, texte, photos, FAQ…). Ajoutez-les ensuite au <a href="#menu">menu du site</a>.</p>
+   ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Page</th><th>Adresse</th><th>Blocs</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => `<tr class="cl" data-id="${p._id}"><td><b>${esc(p.titre)}</b></td><td class="small muted">page.html?p=${esc(p.slug)}</td><td>${(p.blocks || []).length}</td><td>${p.published ? '<span class="pill ok">Publiée</span>' : '<span class="pill">Brouillon</span>'}</td><td class="r"><a class="btn ghost sm" target="_blank" href="${esc(siteUrl('page.html?p=' + p.slug))}" onclick="event.stopPropagation()">Voir ↗</a></td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucune page pour le moment. Cliquez sur « Nouvelle page ».</div>'}`;
+  $('#add').onclick = () => editPage(null);
+  $$('tr.cl').forEach(tr => tr.onclick = () => editPage(rows.find(r => r._id == tr.dataset.id)));
+}
+const siteUrl = u => (S.schema.site_url || '../index.html').replace(/[^/]*$/, '') + u;
+function editPage(p0) {
+  const B = S.blocks;
+  S.cmsPages = S.cmsPages || [];
+  const p = JSON.parse(JSON.stringify(p0 || { titre: '', slug: '', seo: '', published: true, blocks: [] }));
+  const d = drawer(p0 ? esc(p.titre) : 'Nouvelle page', '<div id="pe"></div>', `${p0 ? `<a class="btn ghost sm" target="_blank" href="${esc(siteUrl('page.html?p=' + p.slug))}">Voir ↗</a><button class="btn red sm" id="pdel">Supprimer</button>` : ''}<button class="btn" id="psave">Enregistrer</button>`);
+  $('.pn', d).style.width = 'min(980px,100%)';
+  const box = $('#pe', d);
+  const sync = () => {
+    p.titre = $('#pt', box).value; p.slug = $('#ps', box).value; p.seo = $('#pseo', box).value; p.published = $('#ppub', box).checked;
+    $$('[data-bi]', box).forEach(card => { const i = +card.dataset.bi; p.blocks[i].d = readForm(B[p.blocks[i].t].fields, card); });
+  };
+  const draw = () => {
+    box.innerHTML = `<div class="card"><div class="fg"><label class="f"><span>Titre de la page *</span><input class="inp" id="pt" value="${esc(p.titre)}"></label>
+      <label class="f"><span>Adresse (laisser vide = automatique)</span><input class="inp" id="ps" value="${esc(p.slug)}" placeholder="ex. notre-equipe"></label>
+      <label class="f full"><span>Description pour Google (facultatif)</span><input class="inp" id="pseo" value="${esc(p.seo)}" maxlength="300"></label>
+      <label class="f full"><span class="chk"><input type="checkbox" id="ppub" ${p.published ? 'checked' : ''}> Publiée (visible sur le site)</span></label></div></div>
+     ${p.blocks.map((b, i) => `<div class="card blk" data-bi="${i}"><div class="blk-h"><b>${i + 1}. ${esc(B[b.t].label)}</b><span><button type="button" class="btn ghost sm" data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="btn ghost sm" data-down="${i}" ${i < p.blocks.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="btn red sm" data-rmb="${i}">Retirer</button></span></div>${formHTML(B[b.t].fields, b.d)}</div>`).join('')}
+     <div class="card"><h2>${ic('plus')} Ajouter un bloc</h2><div class="blk-pick">${Object.entries(B).map(([k, b]) => `<button type="button" data-addb="${k}"><b>${esc(b.label)}</b><small>${esc(b.desc)}</small></button>`).join('')}</div></div>`;
+    bindForm(box);
+    $$('[data-addb]', box).forEach(b => b.onclick = () => { sync(); p.blocks.push({ t: b.dataset.addb, d: {} }); draw(); setTimeout(() => { const l = $$('.blk', box).pop(); l && l.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); });
+    $$('[data-rmb]', box).forEach(b => b.onclick = () => { if (!confirm('Retirer ce bloc ?')) return; sync(); p.blocks.splice(+b.dataset.rmb, 1); draw(); });
+    $$('[data-up]', box).forEach(b => b.onclick = () => { sync(); const i = +b.dataset.up; [p.blocks[i - 1], p.blocks[i]] = [p.blocks[i], p.blocks[i - 1]]; draw(); });
+    $$('[data-down]', box).forEach(b => b.onclick = () => { sync(); const i = +b.dataset.down; [p.blocks[i + 1], p.blocks[i]] = [p.blocks[i], p.blocks[i + 1]]; draw(); });
+  };
+  draw();
+  $('#psave', d).onclick = async () => { sync(); const r = await run(() => api('cms_save', { k: 'pages', _id: p._id || 0, data: p }), 'Page enregistrée'); p._id = r._id; p.slug = r.slug; d.close(); vPages(); };
+  const del = $('#pdel', d);
+  if (del) del.onclick = async () => { if (!confirm('Supprimer définitivement cette page ?')) return; await run(() => api('cms_delete', { _id: p._id }), 'Page supprimée'); d.close(); vPages(); };
+}
+
+// ------------------------------------------------------------------ Webminds CMS : articles
+const POST_FIELDS = [
+  { k: 'titre', label: 'Titre', required: true }, { k: 'date', label: 'Date', type: 'date' }, { k: 'categorie', label: 'Catégorie', hint: 'Ex. Congrès, Formation, Partenariat' },
+  { k: 'image', label: 'Photo de couverture', type: 'image' }, { k: 'extrait', label: 'Résumé (affiché dans la liste)', type: 'textarea' }, { k: 'contenu', label: 'Article', type: 'html' }, { k: 'seo', label: 'Description pour Google (facultatif)' }
+];
+async function vPosts() {
+  const { rows } = await api('cms_list', null, '&k=posts');
+  const lab = S.schema.cms.blog_label || 'Articles';
+  $('#main').innerHTML = head(esc(lab), `<button class="btn" id="add">${ic('plus')}Nouvel article</button>`) + `
+   <div class="items">${rows.map(p => `<div class="it ${p.published ? '' : 'off'}" data-id="${p._id}" style="grid-template-columns:60px 1fr auto">${p.image ? `<img class="thumb" src="${img(p.image)}" alt="">` : `<span class="thumb" style="display:grid;place-items:center;background:#f2f4f7;border-radius:6px">${ic('blog')}</span>`}
+    <span><b>${esc(p.titre)}</b><div class="muted small">${esc(p.date ? new Date(p.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '')}${p.categorie ? ' · ' + esc(p.categorie) : ''}</div></span>${p.published ? '<span class="pill ok">Publié</span>' : '<span class="pill">Brouillon</span>'}</div>`).join('') || '<div class="card empty">Aucun article pour le moment.</div>'}</div>`;
+  $('#add').onclick = () => editPost(null);
+  $$('.it').forEach(el => el.onclick = () => editPost(rows.find(r => r._id == el.dataset.id)));
+}
+function editPost(p) {
+  const v = p ? { ...p } : { date: new Date().toISOString().slice(0, 10), published: true };
+  const d = drawer(p ? esc(p.titre) : 'Nouvel article', `<div class="card">${formHTML(POST_FIELDS, v)}<label class="chk" style="margin-top:14px"><input type="checkbox" id="ppub" ${v.published ? 'checked' : ''}> Publié (visible sur le site)</label></div>`,
+    `${p ? `<a class="btn ghost sm" target="_blank" href="${esc(siteUrl('article.html?a=' + p.slug))}">Voir ↗</a><button class="btn red sm" id="pdel">Supprimer</button>` : ''}<button class="btn" id="psave">Enregistrer</button>`);
+  $('.pn', d).style.width = 'min(900px,100%)';
+  bindForm(d);
+  $('#psave', d).onclick = async () => { const data = { ...readForm(POST_FIELDS, d), slug: p ? p.slug : '', published: $('#ppub', d).checked }; await run(() => api('cms_save', { k: 'posts', _id: p ? p._id : 0, data }), 'Article enregistré'); d.close(); vPosts(); };
+  const del = $('#pdel', d);
+  if (del) del.onclick = async () => { if (!confirm('Supprimer définitivement cet article ?')) return; await run(() => api('cms_delete', { _id: p._id }), 'Article supprimé'); d.close(); vPosts(); };
+}
+
+// ------------------------------------------------------------------ Webminds CMS : menu
+async function vMenu() {
+  const r = await api('menu');
+  S.cmsPages = r.pages;
+  const items = r.menu.items || [];
+  const row = it => `<div class="mrow"><span class="h">⠿</span><input class="inp" data-k="label" placeholder="Texte du lien" value="${esc(it.label || '')}"><div>${linkHTML(it.url || '')}</div><label class="chk small"><input type="checkbox" data-k="btn" ${it.btn ? 'checked' : ''}> Bouton</label><button type="button" class="del" title="Retirer">×</button></div>`;
+  $('#main').innerHTML = head('Menu du site', `<button class="btn" id="msave">Enregistrer</button>`) + `
+   <div class="card"><p class="hint" style="margin-bottom:12px">Liens affichés en haut du site, dans cet ordre (faites glisser ⠿). « Bouton » met le lien en valeur, comme « S'inscrire ».</p>
+   <div id="mrows">${items.map(row).join('')}</div><button class="btn ghost sm" id="madd" style="margin-top:10px">${ic('plus')}Ajouter un lien</button></div>`;
+  const bind = () => {
+    bindForm($('#mrows'));
+    $$('#mrows .del').forEach(b => b.onclick = () => b.closest('.mrow').remove());
+    let drag;
+    $$('#mrows .mrow').forEach(el => {
+      const h = $('.h', el);
+      h.onmousedown = () => el.draggable = true; el.ondragend = () => { el.draggable = false; el.classList.remove('drag'); };
+      el.ondragstart = () => { drag = el; el.classList.add('drag'); };
+      el.ondragover = e => { e.preventDefault(); if (!drag || drag === el) return; const rc = el.getBoundingClientRect(); el.parentNode.insertBefore(drag, e.clientY > rc.top + rc.height / 2 ? el.nextSibling : el); };
+    });
+  };
+  bind();
+  $('#madd').onclick = () => { $('#mrows').insertAdjacentHTML('beforeend', row({})); bind(); };
+  $('#msave').onclick = () => run(() => api('menu_save', { items: $$('#mrows .mrow').map(el => { const sel = $('[data-link] select', el); return { label: $('[data-k=label]', el).value, url: sel.value === '__' ? $('[data-link] input', el).value.trim() : sel.value, btn: $('[data-k=btn]', el).checked }; }) }), 'Menu enregistré');
+}
+
+const VIEWS = { dash: vDash, form: vForm, coll: vColl, page: vPage, settings: vSettings, pages: vPages, posts: vPosts, menu: vMenu };
 async function boot() {
-  try { const r = await api('me'); S.user = r.user; S.schema = r.schema; S.maquette = r.maquette; document.title = 'Administration · ' + r.schema.site; }
+  try { const r = await api('me'); S.user = r.user; S.schema = r.schema; S.maquette = r.maquette; S.blocks = r.blocks; document.title = 'Administration · ' + r.schema.site; }
   catch (e) { S.user = null; }
   render();
 }

@@ -1,153 +1,732 @@
 {
-  "site": "ASPHP",
-  "site_url": "../v2/index.html",
-  "forms": {
-    "inscription": {
-      "label": "Inscriptions",
-      "icon": "users",
-      "ref_prefix": "ASPHP-26-",
-      "title": ["prenom", "nom"],
-      "list": ["ev", "statut", "type", "tel"],
-      "stats": ["ev", "statut", "type", "etab"],
-      "statuses": [["new", "Nouvelle"], ["confirmed", "Confirmée"], ["present", "Présent(e)"], ["cancelled", "Annulée"]],
-      "fields": [
-        {"k": "ev", "label": "Événement", "type": "ref", "coll": "evenements", "required": true},
-        {"k": "nom", "label": "Nom", "required": true},
-        {"k": "prenom", "label": "Prénom", "required": true},
-        {"k": "email", "label": "E-mail", "type": "email", "required": true},
-        {"k": "tel", "label": "Téléphone", "type": "tel", "required": true},
-        {"k": "statut", "label": "Statut", "required": true},
-        {"k": "spec", "label": "Spécialité"},
-        {"k": "etab", "label": "Établissement / Wilaya", "required": true},
-        {"k": "type", "label": "Participation", "required": true},
-        {"k": "titre", "label": "Titre de la communication", "required": true, "if": {"type": "communicant"}},
-        {"k": "theme", "label": "Thème"},
-        {"k": "fmt", "label": "Format"}
+ "site": "ASPHP",
+ "site_url": "../v2/index.html",
+ "forms": {
+  "inscription": {
+   "label": "Inscriptions",
+   "icon": "users",
+   "ref_prefix": "ASPHP-26-",
+   "title": [
+    "prenom",
+    "nom"
+   ],
+   "list": [
+    "ev",
+    "statut",
+    "type",
+    "tel"
+   ],
+   "stats": [
+    "ev",
+    "statut",
+    "type",
+    "etab"
+   ],
+   "statuses": [
+    [
+     "new",
+     "Nouvelle"
+    ],
+    [
+     "confirmed",
+     "Confirmée"
+    ],
+    [
+     "present",
+     "Présent(e)"
+    ],
+    [
+     "cancelled",
+     "Annulée"
+    ]
+   ],
+   "fields": [
+    {
+     "k": "ev",
+     "label": "Événement",
+     "type": "ref",
+     "coll": "evenements",
+     "required": true
+    },
+    {
+     "k": "nom",
+     "label": "Nom",
+     "required": true
+    },
+    {
+     "k": "prenom",
+     "label": "Prénom",
+     "required": true
+    },
+    {
+     "k": "email",
+     "label": "E-mail",
+     "type": "email",
+     "required": true
+    },
+    {
+     "k": "tel",
+     "label": "Téléphone",
+     "type": "tel",
+     "required": true
+    },
+    {
+     "k": "statut",
+     "label": "Statut",
+     "required": true
+    },
+    {
+     "k": "spec",
+     "label": "Spécialité"
+    },
+    {
+     "k": "etab",
+     "label": "Établissement / Wilaya",
+     "required": true
+    },
+    {
+     "k": "type",
+     "label": "Participation",
+     "required": true
+    },
+    {
+     "k": "titre",
+     "label": "Titre de la communication",
+     "required": true,
+     "if": {
+      "type": "communicant"
+     }
+    },
+    {
+     "k": "theme",
+     "label": "Thème"
+    },
+    {
+     "k": "fmt",
+     "label": "Format"
+    }
+   ],
+   "file": {
+    "k": "abstract",
+    "label": "Résumé (abstract)",
+    "types": [
+     "pdf",
+     "doc",
+     "docx"
+    ],
+    "max_mb": 5
+   }
+  }
+ },
+ "collections": {
+  "evenements": {
+   "label": "Événements",
+   "icon": "cal",
+   "title": "titre",
+   "subtitle": "date_texte",
+   "image": "image",
+   "slug": true,
+   "fields": [
+    {
+     "k": "titre",
+     "label": "Titre",
+     "required": true
+    },
+    {
+     "k": "titre_court",
+     "label": "Titre court (cartes « archives »)",
+     "hint": "Laisser vide pour reprendre le titre"
+    },
+    {
+     "k": "type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      [
+       "congres",
+       "Congrès"
       ],
-      "file": {"k": "abstract", "label": "Résumé (abstract)", "types": ["pdf", "doc", "docx"], "max_mb": 5}
-    }
-  },
-  "collections": {
-    "evenements": {
-      "label": "Événements", "icon": "cal", "title": "titre", "subtitle": "date_texte", "image": "image", "slug": true,
-      "fields": [
-        {"k": "titre", "label": "Titre", "required": true},
-        {"k": "titre_court", "label": "Titre court (cartes « archives »)", "hint": "Laisser vide pour reprendre le titre"},
-        {"k": "type", "label": "Type", "type": "select", "options": [["congres", "Congrès"], ["journee", "Journée scientifique"], ["atelier", "Atelier"], ["formation", "Formation"], ["salon", "Salon / participation"]]},
-        {"k": "date", "label": "Date", "type": "date", "hint": "Laisser vide si la date n'est pas encore fixée"},
-        {"k": "date_texte", "label": "Date affichée (texte)", "hint": "Ex. « 2027 » ou « 8–11 avr. 2026 ». Prioritaire sur la date ci-dessus."},
-        {"k": "lieu", "label": "Lieu"},
-        {"k": "description", "label": "Description courte", "type": "textarea"},
-        {"k": "statut", "label": "Statut", "type": "select", "options": [["avenir", "À venir"], ["realise", "Réalisé"]]},
-        {"k": "inscriptions", "label": "Inscriptions", "type": "select", "options": [["ouvertes", "Ouvertes"], ["limitees", "Places limitées"], ["pre", "Pré-inscriptions"], ["fermees", "Fermées"]]},
-        {"k": "image", "label": "Photo principale", "type": "image"}
+      [
+       "journee",
+       "Journée scientifique"
+      ],
+      [
+       "atelier",
+       "Atelier"
+      ],
+      [
+       "formation",
+       "Formation"
+      ],
+      [
+       "salon",
+       "Salon / participation"
       ]
+     ]
     },
-    "themes": {
-      "label": "Thématiques", "icon": "book", "title": "titre",
-      "fields": [
-        {"k": "titre", "label": "Titre", "required": true},
-        {"k": "texte", "label": "Texte", "type": "textarea"},
-        {"k": "organe", "label": "Illustration", "type": "select", "options": [["bile", "Voies biliaires (vert)"], ["pancreas", "Pancréas (or)"], ["foie", "Foie (rouge)"]]}
-      ]
+    {
+     "k": "date",
+     "label": "Date",
+     "type": "date",
+     "hint": "Laisser vide si la date n'est pas encore fixée"
     },
-    "galerie": {
-      "label": "Galerie photos", "icon": "img", "title": "legende", "image": "image",
-      "fields": [
-        {"k": "image", "label": "Photo", "type": "image", "required": true},
-        {"k": "legende", "label": "Légende"}
+    {
+     "k": "date_texte",
+     "label": "Date affichée (texte)",
+     "hint": "Ex. « 2027 » ou « 8–11 avr. 2026 ». Prioritaire sur la date ci-dessus."
+    },
+    {
+     "k": "lieu",
+     "label": "Lieu"
+    },
+    {
+     "k": "description",
+     "label": "Description courte",
+     "type": "textarea"
+    },
+    {
+     "k": "statut",
+     "label": "Statut",
+     "type": "select",
+     "options": [
+      [
+       "avenir",
+       "À venir"
+      ],
+      [
+       "realise",
+       "Réalisé"
       ]
+     ]
+    },
+    {
+     "k": "inscriptions",
+     "label": "Inscriptions",
+     "type": "select",
+     "options": [
+      [
+       "ouvertes",
+       "Ouvertes"
+      ],
+      [
+       "limitees",
+       "Places limitées"
+      ],
+      [
+       "pre",
+       "Pré-inscriptions"
+      ],
+      [
+       "fermees",
+       "Fermées"
+      ]
+     ]
+    },
+    {
+     "k": "image",
+     "label": "Photo principale",
+     "type": "image"
     }
+   ]
   },
-  "pages": [
-    {"label": "Général", "sections": [
-      {"k": "general", "label": "Identité & pied de page", "fields": [
-        {"k": "logo", "label": "Logo", "type": "image"},
-        {"k": "nom", "label": "Nom court", "hint": "Ex. ASPHP"},
-        {"k": "baseline", "label": "Sous-titre du logo"},
-        {"k": "description", "label": "Présentation (pied de page)", "type": "textarea"},
-        {"k": "footer_big", "label": "Grand texte du pied de page"},
-        {"k": "copyright", "label": "Mention de copyright"}
-      ]},
-      {"k": "contact", "label": "Coordonnées", "fields": [
-        {"k": "tel", "label": "Téléphone"},
-        {"k": "email", "label": "E-mail"},
-        {"k": "siege", "label": "Siège"},
-        {"k": "facebook", "label": "Lien Facebook", "type": "url"},
-        {"k": "facebook_label", "label": "Nom de la page Facebook"}
-      ]}
-    ]},
-    {"label": "Accueil", "sections": [
-      {"k": "hero", "label": "Bannière principale", "fields": [
-        {"k": "image", "label": "Image de fond", "type": "image"},
-        {"k": "badge", "label": "Texte circulaire du badge"},
-        {"k": "surtitre", "label": "Surtitre (date · lieu)"},
-        {"k": "titre", "label": "Titre (une ligne par ligne affichée)", "type": "rich", "hint": "Mettez un mot entre *étoiles* pour l'écrire en italique doré."},
-        {"k": "texte", "label": "Texte", "type": "textarea"},
-        {"k": "compte_a_rebours", "label": "Compte à rebours jusqu'au", "type": "datetime"},
-        {"k": "bouton", "label": "Texte du bouton"},
-        {"k": "evenement", "label": "Événement du bouton d'inscription", "type": "ref", "coll": "evenements"}
-      ]},
-      {"k": "bandeau", "label": "Bandeau défilant", "fields": [
-        {"k": "mots", "label": "Mots du bandeau", "type": "list"}
-      ]},
-      {"k": "themes_sec", "label": "Section « Thématiques »", "fields": [
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte", "type": "textarea"}
-      ]},
-      {"k": "communicants", "label": "Section « Communicants »", "fields": [
-        {"k": "image", "label": "Photo", "type": "image"},
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte", "type": "textarea"},
-        {"k": "etapes", "label": "Étapes", "type": "rows", "fields": [{"k": "label", "label": "Étape"}, {"k": "valeur", "label": "État"}]},
-        {"k": "bouton", "label": "Texte du bouton"}
-      ]},
-      {"k": "agenda_sec", "label": "Section « À venir »", "fields": [
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"}
-      ]},
-      {"k": "chiffres", "label": "Chiffres clés", "fields": [
-        {"k": "items", "label": "Chiffres", "type": "rows", "fields": [{"k": "valeur", "label": "Nombre", "type": "number"}, {"k": "suffixe", "label": "Suffixe (ᵉ, K, %…)"}, {"k": "libelle", "label": "Libellé"}]}
-      ]},
-      {"k": "archives_sec", "label": "Section « Archives »", "fields": [
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte"}
-      ]},
-      {"k": "association", "label": "Section « L'association »", "fields": [
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte", "type": "textarea"},
-        {"k": "missions", "label": "Missions", "type": "list"},
-        {"k": "photos", "label": "Photos (3)", "type": "images"}
-      ]},
-      {"k": "galerie_sec", "label": "Section « Galerie »", "fields": [
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte"}
-      ]},
-      {"k": "contact_sec", "label": "Section « Contact »", "fields": [
-        {"k": "surtitre", "label": "Surtitre"},
-        {"k": "titre", "label": "Titre", "type": "rich"}
-      ]}
-    ]},
-    {"label": "Page Événements", "sections": [
-      {"k": "evenements_page", "label": "En-tête de la page", "fields": [
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte", "type": "textarea"}
-      ]}
-    ]},
-    {"label": "Page Inscription", "sections": [
-      {"k": "inscription_page", "label": "Page d'inscription", "fields": [
-        {"k": "titre", "label": "Titre", "type": "rich"},
-        {"k": "texte", "label": "Texte d'introduction", "type": "textarea"},
-        {"k": "infos", "label": "Informations pratiques", "type": "rows", "fields": [{"k": "label", "label": "Intitulé"}, {"k": "valeur", "label": "Valeur", "type": "textarea"}]},
-        {"k": "statuts", "label": "Choix « Statut » du participant", "type": "list"},
-        {"k": "ok_titre", "label": "Titre après inscription"},
-        {"k": "ok_texte", "label": "Message après inscription", "type": "textarea"}
-      ]}
-    ]}
+  "themes": {
+   "label": "Thématiques",
+   "icon": "book",
+   "title": "titre",
+   "fields": [
+    {
+     "k": "titre",
+     "label": "Titre",
+     "required": true
+    },
+    {
+     "k": "texte",
+     "label": "Texte",
+     "type": "textarea"
+    },
+    {
+     "k": "organe",
+     "label": "Illustration",
+     "type": "select",
+     "options": [
+      [
+       "bile",
+       "Voies biliaires (vert)"
+      ],
+      [
+       "pancreas",
+       "Pancréas (or)"
+      ],
+      [
+       "foie",
+       "Foie (rouge)"
+      ]
+     ]
+    }
+   ]
+  },
+  "galerie": {
+   "label": "Galerie photos",
+   "icon": "img",
+   "title": "legende",
+   "image": "image",
+   "fields": [
+    {
+     "k": "image",
+     "label": "Photo",
+     "type": "image",
+     "required": true
+    },
+    {
+     "k": "legende",
+     "label": "Légende"
+    }
+   ]
+  }
+ },
+ "pages": [
+  {
+   "label": "Général",
+   "sections": [
+    {
+     "k": "general",
+     "label": "Identité & pied de page",
+     "fields": [
+      {
+       "k": "logo",
+       "label": "Logo",
+       "type": "image"
+      },
+      {
+       "k": "nom",
+       "label": "Nom court",
+       "hint": "Ex. ASPHP"
+      },
+      {
+       "k": "baseline",
+       "label": "Sous-titre du logo"
+      },
+      {
+       "k": "description",
+       "label": "Présentation (pied de page)",
+       "type": "textarea"
+      },
+      {
+       "k": "footer_big",
+       "label": "Grand texte du pied de page"
+      },
+      {
+       "k": "copyright",
+       "label": "Mention de copyright"
+      }
+     ]
+    },
+    {
+     "k": "contact",
+     "label": "Coordonnées",
+     "fields": [
+      {
+       "k": "tel",
+       "label": "Téléphone"
+      },
+      {
+       "k": "email",
+       "label": "E-mail"
+      },
+      {
+       "k": "siege",
+       "label": "Siège"
+      },
+      {
+       "k": "facebook",
+       "label": "Lien Facebook",
+       "type": "url"
+      },
+      {
+       "k": "facebook_label",
+       "label": "Nom de la page Facebook"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Accueil",
+   "sections": [
+    {
+     "k": "hero",
+     "label": "Bannière principale",
+     "fields": [
+      {
+       "k": "image",
+       "label": "Image de fond",
+       "type": "image"
+      },
+      {
+       "k": "badge",
+       "label": "Texte circulaire du badge"
+      },
+      {
+       "k": "surtitre",
+       "label": "Surtitre (date · lieu)"
+      },
+      {
+       "k": "titre",
+       "label": "Titre (une ligne par ligne affichée)",
+       "type": "rich",
+       "hint": "Mettez un mot entre *étoiles* pour l'écrire en italique doré."
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      },
+      {
+       "k": "compte_a_rebours",
+       "label": "Compte à rebours jusqu'au",
+       "type": "datetime"
+      },
+      {
+       "k": "bouton",
+       "label": "Texte du bouton"
+      },
+      {
+       "k": "evenement",
+       "label": "Événement du bouton d'inscription",
+       "type": "ref",
+       "coll": "evenements"
+      }
+     ]
+    },
+    {
+     "k": "bandeau",
+     "label": "Bandeau défilant",
+     "fields": [
+      {
+       "k": "mots",
+       "label": "Mots du bandeau",
+       "type": "list"
+      }
+     ]
+    },
+    {
+     "k": "themes_sec",
+     "label": "Section « Thématiques »",
+     "fields": [
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      }
+     ]
+    },
+    {
+     "k": "communicants",
+     "label": "Section « Communicants »",
+     "fields": [
+      {
+       "k": "image",
+       "label": "Photo",
+       "type": "image"
+      },
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      },
+      {
+       "k": "etapes",
+       "label": "Étapes",
+       "type": "rows",
+       "fields": [
+        {
+         "k": "label",
+         "label": "Étape"
+        },
+        {
+         "k": "valeur",
+         "label": "État"
+        }
+       ]
+      },
+      {
+       "k": "bouton",
+       "label": "Texte du bouton"
+      }
+     ]
+    },
+    {
+     "k": "agenda_sec",
+     "label": "Section « À venir »",
+     "fields": [
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      }
+     ]
+    },
+    {
+     "k": "chiffres",
+     "label": "Chiffres clés",
+     "fields": [
+      {
+       "k": "items",
+       "label": "Chiffres",
+       "type": "rows",
+       "fields": [
+        {
+         "k": "valeur",
+         "label": "Nombre",
+         "type": "number"
+        },
+        {
+         "k": "suffixe",
+         "label": "Suffixe (ᵉ, K, %…)"
+        },
+        {
+         "k": "libelle",
+         "label": "Libellé"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "k": "archives_sec",
+     "label": "Section « Archives »",
+     "fields": [
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte"
+      }
+     ]
+    },
+    {
+     "k": "association",
+     "label": "Section « L'association »",
+     "fields": [
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      },
+      {
+       "k": "missions",
+       "label": "Missions",
+       "type": "list"
+      },
+      {
+       "k": "photos",
+       "label": "Photos (3)",
+       "type": "images"
+      }
+     ]
+    },
+    {
+     "k": "galerie_sec",
+     "label": "Section « Galerie »",
+     "fields": [
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte"
+      }
+     ]
+    },
+    {
+     "k": "contact_sec",
+     "label": "Section « Contact »",
+     "fields": [
+      {
+       "k": "surtitre",
+       "label": "Surtitre"
+      },
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Page Événements",
+   "sections": [
+    {
+     "k": "evenements_page",
+     "label": "En-tête de la page",
+     "fields": [
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Page Inscription",
+   "sections": [
+    {
+     "k": "inscription_page",
+     "label": "Page d'inscription",
+     "fields": [
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte d'introduction",
+       "type": "textarea"
+      },
+      {
+       "k": "infos",
+       "label": "Informations pratiques",
+       "type": "rows",
+       "fields": [
+        {
+         "k": "label",
+         "label": "Intitulé"
+        },
+        {
+         "k": "valeur",
+         "label": "Valeur",
+         "type": "textarea"
+        }
+       ]
+      },
+      {
+       "k": "statuts",
+       "label": "Choix « Statut » du participant",
+       "type": "list"
+      },
+      {
+       "k": "ok_titre",
+       "label": "Titre après inscription"
+      },
+      {
+       "k": "ok_texte",
+       "label": "Message après inscription",
+       "type": "textarea"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Page Actualités",
+   "sections": [
+    {
+     "k": "blog_page",
+     "label": "En-tête de la page Actualités",
+     "fields": [
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "cms": {
+  "pages": true,
+  "blog": true,
+  "menu": true,
+  "blog_label": "Actualités"
+ },
+ "site_pages": [
+  [
+   "index.html",
+   "Accueil"
+  ],
+  [
+   "evenements.html",
+   "Événements"
+  ],
+  [
+   "inscription.html",
+   "Inscription"
+  ],
+  [
+   "blog.html",
+   "Actualités"
+  ],
+  [
+   "index.html#association",
+   "Accueil › Association"
+  ],
+  [
+   "index.html#galerie",
+   "Accueil › Galerie"
+  ],
+  [
+   "index.html#contact",
+   "Accueil › Contact"
   ]
+ ]
 }

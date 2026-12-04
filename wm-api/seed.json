@@ -158,6 +158,56 @@
    ],
    "ok_titre": "Inscription enregistrée",
    "ok_texte": "Votre inscription a bien été reçue. Notez votre numéro d'inscription et présentez-le à l'accueil le jour de l'événement pour retirer votre badge."
+  },
+  "_menu": {
+   "items": [
+    {
+     "label": "Accueil",
+     "url": "index.html",
+     "btn": false,
+     "cls": ""
+    },
+    {
+     "label": "Événements",
+     "url": "evenements.html",
+     "btn": false,
+     "cls": ""
+    },
+    {
+     "label": "Actualités",
+     "url": "blog.html",
+     "btn": false,
+     "cls": ""
+    },
+    {
+     "label": "Association",
+     "url": "index.html#association",
+     "btn": false,
+     "cls": ""
+    },
+    {
+     "label": "Galerie",
+     "url": "index.html#galerie",
+     "btn": false,
+     "cls": ""
+    },
+    {
+     "label": "Contact",
+     "url": "index.html#contact",
+     "btn": false,
+     "cls": ""
+    },
+    {
+     "label": "S'inscrire",
+     "url": "inscription.html",
+     "btn": true,
+     "cls": "btn"
+    }
+   ]
+  },
+  "blog_page": {
+   "titre": "Nos *actualités*",
+   "texte": "Congrès, formations et vie de l'association."
   }
  },
  "items": {
@@ -308,6 +358,19 @@
     "image": "img/p047.jpg",
     "legende": "Intervenants"
    }
-  ]
+  ],
+  "_posts": [
+   {
+    "_slug": "5e-congres-international-programme",
+    "titre": "5ᵉ Congrès International : le programme se précise",
+    "date": "2026-11-25",
+    "categorie": "Congrès",
+    "image": "img/p062.jpg",
+    "extrait": "Trois thématiques, des intervenants d'Algérie et de l'étranger : découvrez les grandes lignes du 5ᵉ Congrès International de l'ASPHP.",
+    "contenu": "<p>Le 5ᵉ Congrès International de l'ASPHP se tiendra le <strong>24 décembre 2026</strong> à l'Hôtel Marriott de Constantine.</p><h2>Trois thématiques</h2><ul><li>Traumatismes des voies biliaires</li><li>Tumeurs neuroendocrines digestives</li><li>Carcinome hépatocellulaire</li></ul><p>Les inscriptions des auditeurs restent ouvertes en ligne.</p>",
+    "seo": ""
+   }
+  ],
+  "_pages": []
  }
 }
