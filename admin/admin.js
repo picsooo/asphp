@@ -30,7 +30,7 @@ async function api(a, data, q = '') {
 }
 let tt;
 const toast = (m, err) => { const t = $('#toast'); t.textContent = m; t.className = 'on' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', 2800); };
-const run = async (fn, ok) => { try { const r = await fn(); if (ok) toast(ok); return r; } catch (e) { toast(e.message, 1); throw e; } };
+const run = async (fn, ok) => { try { const r = await fn(); if (ok) toast(ok); return r; } catch (e) { toast(e.message, 1); e.shown = 1; throw e; } };
 const upload = async f => { const fd = new FormData(); fd.append('f', f); return (await api('upload', fd)).path; };
 
 const S = { user: null, schema: null, view: 'dash', maquette: true, refs: {} };
@@ -47,12 +47,23 @@ function render() {
   $('#app').innerHTML = `<div class="shell"><aside class="side" id="side"><div class="logo">${esc(sc.site)}<small>Administration</small></div>
    <nav>${nav.map(a).join('')}${sc.cms ? `<div class="grp">Webminds CMS</div>${sc.cms.pages ? a(['pages', 'Pages', 'layers']) : ''}${sc.cms.blog ? a(['posts', sc.cms.blog_label || 'Articles', 'blog']) : ''}${sc.cms.menu ? a(['menu', 'Menu du site', 'menu2']) : ''}` : ''}<div class="grp">Rubriques</div>${colls.map(a).join('')}<div class="grp">Contenu des pages</div>${pages.map(a).join('')}<div class="grp">Compte</div>${a(['settings', 'Réglages', 'set'])}</nav>
    <div class="bot"><a href="${esc(sc.site_url || '../index.html')}" target="_blank">Voir le site ↗</a><a href="#" id="logout">Déconnexion (${esc(S.user)})</a></div></aside>
-   <main class="main" id="main"><div class="empty">Chargement…</div></main></div>`;
+   <main class="main" id="main"><div class="empty">Chargement…</div></main>
+   <nav class="tabbar">${tabs().map(([k, l, i]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}<span>${esc(l)}</span></a>`).join('')}<a href="#" id="tbmore">${ic('menu')}<span>Plus</span></a></nav></div>`;
+  $('#tbmore').onclick = e => { e.preventDefault(); e.stopPropagation(); $('#side').classList.add('on'); };
   $('#logout').onclick = async e => { e.preventDefault(); await api('logout', {}); S.user = null; render(); };
   const [v, arg] = S.view.split(':');
   (VIEWS[v] || VIEWS.dash)(arg).catch(e => { $('#main').innerHTML = `<div class="err-box">${esc(e.message)}</div>`; });
 }
-const head = (t, act = '') => `<div class="top"><button class="btn ghost sm burger" onclick="document.getElementById('side').classList.toggle('on')">${ic('menu')}</button><h1>${t}</h1>${act}</div>`;
+const head = (t, act = '') => `<div class="top"><button class="btn ghost sm burger" aria-label="Menu" onclick="document.getElementById('side').classList.toggle('on')">${ic('menu')}</button><h1>${t}</h1>${act ? `<div class="acts">${act}</div>` : ''}</div>`;
+const short = l => String(l).split(/[\s&,]/)[0];
+function tabs() {
+  const sc = S.schema, t = [['dash', 'Accueil', 'dash']];
+  const f = Object.entries(sc.forms)[0]; if (f) t.push(['form:' + f[0], short(f[1].label), f[1].icon || 'users']);
+  const c = Object.entries(sc.collections)[0]; if (c) t.push(['coll:' + c[0], short(c[1].label), c[1].icon || 'page']);
+  if (sc.cms && sc.cms.blog) t.push(['posts', short(sc.cms.blog_label || 'Articles'), 'blog']);
+  else if (sc.cms && sc.cms.pages) t.push(['pages', 'Pages', 'layers']);
+  return t.slice(0, 4);
+}
 addEventListener('hashchange', () => { S.view = location.hash.slice(1) || 'dash'; render(); });
 document.addEventListener('click', e => { const s = $('#side'); if (s && s.classList.contains('on') && !s.contains(e.target) && !e.target.closest('.burger')) s.classList.remove('on'); });
 
@@ -70,7 +81,7 @@ function renderLogin() {
 function drawer(title, body, actions = '') {
   const d = document.createElement('div');
   d.className = 'drawer';
-  d.innerHTML = `<div class="bg"></div><div class="pn"><div class="ph"><h2>${title}</h2>${actions}<button class="x" data-close>${ic('x')}</button></div><div class="pb">${body}</div></div>`;
+  d.innerHTML = `<div class="bg"></div><div class="pn"><div class="ph"><h2>${title}</h2>${actions ? `<div class="dacts">${actions}</div>` : ''}<button class="x" data-close aria-label="Fermer">${ic('x')}</button></div><div class="pb${actions ? ' hasacts' : ''}">${body}</div></div>`;
   document.body.appendChild(d); document.body.style.overflow = 'hidden';
   d.close = () => { d.remove(); document.body.style.overflow = ''; };
   $('.bg', d).onclick = d.close; $('[data-close]', d).onclick = d.close;
@@ -104,8 +115,8 @@ function fieldHTML(f, v) {
     case 'list': inner = `<div class="rows" data-list>${(v || []).map(x => `<div class="row" style="grid-template-columns:1fr 30px"><input class="inp" value="${esc(x)}"><button type="button" class="del">×</button></div>`).join('')}</div><button type="button" class="btn ghost sm" data-addl style="margin-top:8px">${ic('plus')}Ajouter</button>`; break;
     case 'rows': {
       const cols = f.fields.map(() => '1fr').join(' ') + ' 30px';
-      const cell = (sf, val) => sf.type === 'textarea' ? `<textarea class="inp" data-sk="${sf.k}" placeholder="${esc(sf.label)}" style="min-height:42px">${esc(val)}</textarea>` : `<input class="inp" data-sk="${sf.k}" ${sf.type === 'number' ? 'type="number" step="any"' : ''} placeholder="${esc(sf.label)}" value="${esc(val ?? '')}">`;
-      const row = r => `<div class="row" style="grid-template-columns:${cols}">${f.fields.map(sf => cell(sf, r[sf.k])).join('')}<button type="button" class="del">×</button></div>`;
+      const cell = (sf, val) => `<label class="ml"><small>${esc(sf.label)}</small>${sf.type === 'textarea' ? `<textarea class="inp" data-sk="${sf.k}" placeholder="${esc(sf.label)}" style="min-height:42px">${esc(val)}</textarea>` : `<input class="inp" data-sk="${sf.k}" ${sf.type === 'number' ? 'type="number" step="any" inputmode="decimal"' : ''} placeholder="${esc(sf.label)}" value="${esc(val ?? '')}">`}</label>`;
+      const row = r => `<div class="row srow" style="--cols:${cols}">${f.fields.map(sf => cell(sf, r[sf.k])).join('')}<button type="button" class="del">×</button></div>`;
       inner = `<div class="rows" data-rowsf>${(v || []).map(row).join('')}</div><button type="button" class="btn ghost sm" data-addr style="margin-top:8px">${ic('plus')}Ajouter une ligne</button><template>${row({})}</template>`;
       break;
     }
@@ -217,10 +228,10 @@ async function vForm(k) {
   const lab = Object.fromEntries(F.statuses), fl = Object.fromEntries(F.fields.map(f => [f.k, f]));
   const val = (d, kk) => d[kk + '_label'] || d[kk] || '';
   $('#main').innerHTML = head(esc(F.label), `<button class="btn ghost" id="csv">${ic('dl')}Exporter (Excel)</button>`) + `
-  <div class="tabs">${[['', 'Toutes'], ...F.statuses].map(([s, l]) => `<button data-st="${s}" class="${FS.status === s ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+  <div class="tabs scrollx">${[['', 'Toutes'], ...F.statuses].map(([s, l]) => `<button data-st="${s}" class="${FS.status === s ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
   <div class="bar"><input class="inp" id="fq" placeholder="Rechercher : nom, e-mail, téléphone, n°…" value="${esc(FS.q)}"><span class="muted small">${r.subs.length} résultat(s)</span></div>
-  ${r.subs.length ? `<div class="tw"><table class="t"><thead><tr><th>N°</th><th>Date</th><th>Nom</th>${F.list.map(c => `<th>${esc(fl[c] ? fl[c].label : c)}</th>`).join('')}<th>Statut</th></tr></thead><tbody>
-  ${r.subs.map(s => `<tr class="cl" data-id="${s.id}"><td><b>${esc(s.ref)}</b>${s.file_name ? ` <span title="Fichier joint">📎</span>` : ''}</td><td class="small">${dt(s.created)}</td><td>${esc((F.title || []).map(t => s.data[t]).join(' '))}<div class="muted small">${esc(s.data.email || '')}</div></td>${F.list.map(c => `<td class="small">${esc(val(s.data, c))}</td>`).join('')}<td><span class="pill ${s.status}">${esc(lab[s.status] || s.status)}</span></td></tr>`).join('')}
+  ${r.subs.length ? `<div class="tw"><table class="t m-subs"><thead><tr><th>N°</th><th>Date</th><th>Nom</th>${F.list.map(c => `<th>${esc(fl[c] ? fl[c].label : c)}</th>`).join('')}<th>Statut</th></tr></thead><tbody>
+  ${r.subs.map(s => `<tr class="cl" data-id="${s.id}"><td class="c-num"><b>${esc(s.ref)}</b>${s.file_name ? ` <span title="Fichier joint">📎</span>` : ''}</td><td class="small c-x">${dt(s.created)}</td><td class="c-cli">${esc((F.title || []).map(t => s.data[t]).join(' '))}<div class="muted small">${esc(s.data.email || '')}</div><div class="muted small mo">${dt(s.created)}</div></td>${F.list.map(c => `<td class="small c-f" data-l="${esc(fl[c] ? fl[c].label : c)} : ">${esc(val(s.data, c))}</td>`).join('')}<td class="c-st"><span class="pill ${s.status}">${esc(lab[s.status] || s.status)}</span></td></tr>`).join('')}
   </tbody></table></div>` : '<div class="card empty">Aucune entrée pour le moment.</div>'}`;
   $('#csv').onclick = async () => { const res = await fetch(`${API}?a=csv&f=${k}`, { headers: { 'X-WM': '1' }, credentials: 'same-origin' }); const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = `${k}.csv`; a.click(); };
   $$('[data-st]').forEach(b => b.onclick = () => { FS.status = b.dataset.st; vForm(k); });
@@ -248,7 +259,7 @@ async function vColl(k) {
   const C = S.schema.collections[k];
   await loadRefs(C.fields);
   const { items } = await api('items', null, `&c=${k}`);
-  $('#main').innerHTML = head(esc(C.label), `<button class="btn" id="add">${ic('plus')}Ajouter</button>`) + `
+  $('#main').innerHTML = head(esc(C.label), `<button class="btn" id="add" aria-label="Ajouter">${ic('plus')}<span class="tl">Ajouter</span></button>`) + `
    <p class="hint" style="margin-bottom:12px">Faites glisser ⠿ pour changer l'ordre d'affichage. Cliquez sur une ligne pour la modifier.</p>
    <div class="items" id="its">${items.map(it => `<div class="it ${+it._active ? '' : 'off'}" draggable="true" data-id="${it._id}"><span class="h">⠿</span>${C.image && it[C.image] ? `<img class="thumb" src="${img(it[C.image])}" alt="">` : `<span class="thumb" style="display:grid;place-items:center;background:#f2f4f7;border-radius:6px">${ic(C.icon)}</span>`}
     <span><b>${esc(it[C.title] || '(sans titre)')}</b>${C.subtitle && it[C.subtitle] ? `<div class="muted small">${esc(it[C.subtitle])}</div>` : ''}</span>${+it._active ? '' : '<span class="pill">Masqué</span>'}</div>`).join('') || '<div class="card empty">Aucun élément.</div>'}</div>`;
@@ -298,9 +309,9 @@ async function vSettings() {
 async function loadCmsPages() { S.cmsPages = (await api('cms_list', null, '&k=pages')).rows; return S.cmsPages; }
 async function vPages() {
   const rows = await loadCmsPages();
-  $('#main').innerHTML = head('Pages', `<button class="btn" id="add">${ic('plus')}Nouvelle page</button>`) + `
+  $('#main').innerHTML = head('Pages', `<button class="btn" id="add" aria-label="Ajouter">${ic('plus')}<span class="tl">Nouvelle page</span></button>`) + `
    <p class="hint" style="margin-bottom:12px">Créez des pages en empilant des blocs (bannière, texte, photos, FAQ…). Ajoutez-les ensuite au <a href="#menu">menu du site</a>.</p>
-   ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Page</th><th>Adresse</th><th>Blocs</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => `<tr class="cl" data-id="${p._id}"><td><b>${esc(p.titre)}</b></td><td class="small muted">page.html?p=${esc(p.slug)}</td><td>${(p.blocks || []).length}</td><td>${p.published ? '<span class="pill ok">Publiée</span>' : '<span class="pill">Brouillon</span>'}</td><td class="r"><a class="btn ghost sm" target="_blank" href="${esc(siteUrl('page.html?p=' + p.slug))}" onclick="event.stopPropagation()">Voir ↗</a></td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucune page pour le moment. Cliquez sur « Nouvelle page ».</div>'}`;
+   ${rows.length ? `<div class="tw"><table class="t m-pages"><thead><tr><th>Page</th><th>Adresse</th><th>Blocs</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => `<tr class="cl" data-id="${p._id}"><td class="c-num"><b>${esc(p.titre)}</b></td><td class="small muted c-f">page.html?p=${esc(p.slug)}</td><td class="c-f small muted" data-l="Blocs : ">${(p.blocks || []).length}</td><td class="c-st">${p.published ? '<span class="pill ok">Publiée</span>' : '<span class="pill">Brouillon</span>'}</td><td class="r c-x"><a class="btn ghost sm" target="_blank" href="${esc(siteUrl('page.html?p=' + p.slug))}" onclick="event.stopPropagation()">Voir ↗</a></td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucune page pour le moment. Cliquez sur « Nouvelle page ».</div>'}`;
   $('#add').onclick = () => editPage(null);
   $$('tr.cl').forEach(tr => tr.onclick = () => editPage(rows.find(r => r._id == tr.dataset.id)));
 }
@@ -343,7 +354,7 @@ const POST_FIELDS = [
 async function vPosts() {
   const { rows } = await api('cms_list', null, '&k=posts');
   const lab = S.schema.cms.blog_label || 'Articles';
-  $('#main').innerHTML = head(esc(lab), `<button class="btn" id="add">${ic('plus')}Nouvel article</button>`) + `
+  $('#main').innerHTML = head(esc(lab), `<button class="btn" id="add" aria-label="Ajouter">${ic('plus')}<span class="tl">Nouvel article</span></button>`) + `
    <div class="items">${rows.map(p => `<div class="it ${p.published ? '' : 'off'}" data-id="${p._id}" style="grid-template-columns:60px 1fr auto">${p.image ? `<img class="thumb" src="${img(p.image)}" alt="">` : `<span class="thumb" style="display:grid;place-items:center;background:#f2f4f7;border-radius:6px">${ic('blog')}</span>`}
     <span><b>${esc(p.titre)}</b><div class="muted small">${esc(p.date ? new Date(p.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '')}${p.categorie ? ' · ' + esc(p.categorie) : ''}</div></span>${p.published ? '<span class="pill ok">Publié</span>' : '<span class="pill">Brouillon</span>'}</div>`).join('') || '<div class="card empty">Aucun article pour le moment.</div>'}</div>`;
   $('#add').onclick = () => editPost(null);
@@ -391,6 +402,27 @@ async function boot() {
   catch (e) { S.user = null; }
   render();
 }
+// Réordonner au doigt (téléphone) : appui sur la poignée ⠿ puis glisser
+(() => {
+  let row = null;
+  document.addEventListener('touchstart', e => {
+    const h = e.target.closest('.h'); if (!h) return;
+    row = h.closest('.it, .mrow'); if (!row) return;
+    e.preventDefault(); row.classList.add('drag');
+  }, { passive: false });
+  document.addEventListener('touchmove', e => {
+    if (!row) return; e.preventDefault();
+    const t = e.touches[0], el = document.elementFromPoint(t.clientX, t.clientY);
+    const over = el && el.closest('.it, .mrow');
+    if (over && over !== row && over.parentNode === row.parentNode) {
+      const r = over.getBoundingClientRect();
+      over.parentNode.insertBefore(row, t.clientY > r.top + r.height / 2 ? over.nextSibling : over);
+    }
+  }, { passive: false });
+  const end = () => { if (!row) return; const r = row; row = null; r.classList.remove('drag'); if (r.ondragend) r.ondragend(); };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
+
 S.view = location.hash.slice(1) || 'dash';
 boot();
 })();
