@@ -1,0 +1,6 @@
+dist/
+asphp-site.zip
+wm-api/data/.ht.*
+wm-api/data/rl_*
+wm-api/data/files/
+uploads/*.webp

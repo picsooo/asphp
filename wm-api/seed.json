@@ -1,0 +1,313 @@
+{
+ "content": {
+  "general": {
+   "logo": "img/logo.png",
+   "nom": "ASPHP",
+   "baseline": "Hépato · Biliaire · Pancréas",
+   "description": "Association Scientifique des Pathologies Hépato-Biliaires et Pancréatiques — congrès, journées scientifiques et formations, Constantine.",
+   "footer_big": "ASPHP · 2026",
+   "copyright": "© 2026 ASPHP — Constantine, Algérie"
+  },
+  "contact": {
+   "tel": "0562 01 77 71",
+   "email": "asphp.constantine@gmail.com",
+   "siege": "Constantine, Algérie",
+   "facebook": "https://www.facebook.com/ASPHP25",
+   "facebook_label": "ASPHP25"
+  },
+  "hero": {
+   "image": "img/p062.jpg",
+   "badge": "5ᵉ CONGRÈS INTERNATIONAL · CONSTANTINE · 2026 ·",
+   "surtitre": "24 décembre 2026 · Hôtel Marriott Constantine",
+   "titre": "Foie, voies\n*biliaires* &\npancréas.",
+   "texte": "Le 5ᵉ Congrès International de l'ASPHP réunit chirurgiens, hépatologues et chercheurs pour une journée de science, de cas cliniques et d'échanges.",
+   "compte_a_rebours": "2026-12-24T08:30",
+   "bouton": "Je m'inscris",
+   "evenement": "congres5"
+  },
+  "bandeau": {
+   "mots": [
+    "Traumatismes des voies biliaires",
+    "Tumeurs neuroendocrines digestives",
+    "Carcinome hépatocellulaire",
+    "Chirurgie hépato-biliaire",
+    "Pancréatologie",
+    "Formation continue"
+   ]
+  },
+  "themes_sec": {
+   "surtitre": "Thématiques 2026",
+   "titre": "Trois sujets, *une journée*",
+   "texte": "Conférences magistrales, communications orales et affichées, discussions de cas : chaque thème mobilise les meilleures équipes du pays et d'ailleurs."
+  },
+  "communicants": {
+   "image": "img/p092.jpg",
+   "surtitre": "Communicants",
+   "titre": "Vos travaux *sur scène*",
+   "texte": "Un espace en ligne pour soumettre vos résumés, suivre l'avis du comité scientifique et télécharger votre attestation de communication.",
+   "etapes": [
+    {
+     "label": "Soumission des résumés",
+     "valeur": "Clôturée · 20/11/2026"
+    },
+    {
+     "label": "Avis du comité",
+     "valeur": "Par e-mail"
+    },
+    {
+     "label": "Inscriptions auditeurs",
+     "valeur": "Ouvertes"
+    }
+   ],
+   "bouton": "Espace inscription"
+  },
+  "agenda_sec": {
+   "surtitre": "Agenda",
+   "titre": "À venir"
+  },
+  "chiffres": {
+   "items": [
+    {
+     "valeur": 5,
+     "suffixe": "ᵉ",
+     "libelle": "Congrès international"
+    },
+    {
+     "valeur": 6.1,
+     "suffixe": "K",
+     "libelle": "Abonnés Facebook"
+    },
+    {
+     "valeur": 3,
+     "suffixe": "",
+     "libelle": "Thématiques 2026"
+    },
+    {
+     "valeur": 1,
+     "suffixe": "",
+     "libelle": "Journée, toute la communauté"
+    }
+   ]
+  },
+  "archives_sec": {
+   "surtitre": "Archives",
+   "titre": "Ils ont *eu lieu*",
+   "texte": "Faites défiler les éditions précédentes →"
+  },
+  "association": {
+   "surtitre": "L'association",
+   "titre": "La science *au service* du patient",
+   "texte": "Depuis Constantine, l'ASPHP fédère hépatologues, gastro-entérologues et chirurgiens digestifs autour d'un objectif : améliorer la prise en charge des pathologies hépato-biliaires et pancréatiques.",
+   "missions": [
+    "Organiser chaque année un congrès international et des journées scientifiques",
+    "Former les jeunes médecins par des ateliers pratiques",
+    "Créer des ponts entre équipes algériennes et internationales"
+   ],
+   "photos": [
+    "img/p090.jpg",
+    "img/p117.jpg",
+    "img/p047.jpg"
+   ]
+  },
+  "galerie_sec": {
+   "surtitre": "Galerie",
+   "titre": "En images",
+   "texte": "Moments forts de nos congrès et ateliers."
+  },
+  "contact_sec": {
+   "surtitre": "Contact",
+   "titre": "Parlons de *votre* participation."
+  },
+  "evenements_page": {
+   "titre": "Agenda & *archives*",
+   "texte": "Tous les congrès, journées, ateliers et formations de l'association."
+  },
+  "inscription_page": {
+   "titre": "Votre *place*",
+   "texte": "Inscrivez-vous à un congrès, un atelier ou une formation en quelques minutes. Vous recevrez une confirmation par e-mail.",
+   "infos": [
+    {
+     "label": "Date",
+     "valeur": "Jeudi 24 décembre 2026"
+    },
+    {
+     "label": "Lieu",
+     "valeur": "Hôtel Marriott, Constantine"
+    },
+    {
+     "label": "Accueil",
+     "valeur": "Remise des badges dès 8 h 00"
+    },
+    {
+     "label": "Attestation",
+     "valeur": "Délivrée à chaque participant"
+    },
+    {
+     "label": "Contact",
+     "valeur": "0562 01 77 71\nasphp.constantine@gmail.com"
+    }
+   ],
+   "statuts": [
+    "Médecin spécialiste",
+    "Chirurgien",
+    "Médecin généraliste",
+    "Résident",
+    "Interne / étudiant",
+    "Paramédical",
+    "Industrie / partenaire"
+   ],
+   "ok_titre": "Inscription enregistrée",
+   "ok_texte": "Votre inscription a bien été reçue. Notez votre numéro d'inscription et présentez-le à l'accueil le jour de l'événement pour retirer votre badge."
+  }
+ },
+ "items": {
+  "evenements": [
+   {
+    "_slug": "congres5",
+    "titre": "5ᵉ Congrès International de l'ASPHP",
+    "titre_court": "5ᵉ Congrès International",
+    "type": "congres",
+    "date": "2026-12-24",
+    "date_texte": "",
+    "lieu": "Hôtel Marriott, Constantine",
+    "description": "Hôtel Marriott · conférences, communications, cas cliniques autour de 3 thématiques.",
+    "statut": "avenir",
+    "inscriptions": "ouvertes",
+    "image": "img/p001.jpg"
+   },
+   {
+    "_slug": "atelier",
+    "titre": "Atelier pratique — simulation",
+    "titre_court": "Atelier pratique",
+    "type": "atelier",
+    "date": "2026-12-24",
+    "date_texte": "",
+    "lieu": "Constantine",
+    "description": "Petits groupes encadrés : simulation et gestes pratiques.",
+    "statut": "avenir",
+    "inscriptions": "limitees",
+    "image": "img/p041.jpg"
+   },
+   {
+    "_slug": "formation",
+    "titre": "Cycle de formation continue",
+    "titre_court": "Formation continue",
+    "type": "formation",
+    "date": "",
+    "date_texte": "2027",
+    "lieu": "",
+    "description": "Sessions thématiques pour médecins et résidents.",
+    "statut": "avenir",
+    "inscriptions": "pre",
+    "image": "img/p025.jpg"
+   },
+   {
+    "_slug": "congres4",
+    "titre": "4ᵉ Congrès International",
+    "titre_court": "",
+    "type": "congres",
+    "date": "2025-12-04",
+    "date_texte": "",
+    "lieu": "Hôtel Marriott, Constantine",
+    "description": "Hôtel Marriott Constantine — intervenants d'Algérie et de l'étranger.",
+    "statut": "realise",
+    "inscriptions": "fermees",
+    "image": "img/p061.jpg"
+   },
+   {
+    "_slug": "simem-2026",
+    "titre": "SIMEM 2026 — Oran",
+    "titre_court": "",
+    "type": "salon",
+    "date": "",
+    "date_texte": "8–11 avr. 2026",
+    "lieu": "Oran",
+    "description": "Participation au salon international de la santé.",
+    "statut": "realise",
+    "inscriptions": "fermees",
+    "image": "img/p019.jpg"
+   },
+   {
+    "_slug": "journee3",
+    "titre": "3ᵉ Journée Internationale",
+    "titre_court": "",
+    "type": "journee",
+    "date": "",
+    "date_texte": "31 octobre",
+    "lieu": "",
+    "description": "Chirurgie hépato-bilio-pancréatique, conférences et tables rondes.",
+    "statut": "realise",
+    "inscriptions": "fermees",
+    "image": "img/p092.jpg"
+   },
+   {
+    "_slug": "atelier-simulation",
+    "titre": "Atelier de simulation",
+    "titre_court": "",
+    "type": "atelier",
+    "date": "",
+    "date_texte": "2025",
+    "lieu": "",
+    "description": "Gestes pratiques sur mannequin, encadrés par les experts.",
+    "statut": "realise",
+    "inscriptions": "fermees",
+    "image": "img/p041.jpg"
+   }
+  ],
+  "themes": [
+   {
+    "titre": "Traumatismes des voies biliaires",
+    "texte": "Prévention, diagnostic précoce, réparation chirurgicale et endoscopique.",
+    "organe": "bile"
+   },
+   {
+    "titre": "Tumeurs neuroendocrines digestives",
+    "texte": "Classification, imagerie fonctionnelle et stratégies thérapeutiques.",
+    "organe": "pancreas"
+   },
+   {
+    "titre": "Carcinome hépatocellulaire",
+    "texte": "Dépistage, résection, transplantation et traitements systémiques.",
+    "organe": "foie"
+   }
+  ],
+  "galerie": [
+   {
+    "image": "img/p062.jpg",
+    "legende": "Salle plénière"
+   },
+   {
+    "image": "img/p025.jpg",
+    "legende": "Jeunes médecins"
+   },
+   {
+    "image": "img/p104.jpg",
+    "legende": "Communication orale"
+   },
+   {
+    "image": "img/p090.jpg",
+    "legende": "Équipe d'organisation"
+   },
+   {
+    "image": "img/p019.jpg",
+    "legende": "SIMEM 2026"
+   },
+   {
+    "image": "img/p041.jpg",
+    "legende": "Atelier de simulation"
+   },
+   {
+    "image": "img/p117.jpg",
+    "legende": "Séance plénière"
+   },
+   {
+    "image": "img/p061.jpg",
+    "legende": "4ᵉ Congrès"
+   },
+   {
+    "image": "img/p047.jpg",
+    "legende": "Intervenants"
+   }
+  ]
+ }
+}
