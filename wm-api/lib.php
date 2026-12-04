@@ -72,6 +72,7 @@ function items(string $coll, bool $all = false): array {
 
 /** Données publiques du site : contenus des sections + rubriques. */
 function public_content(): array {
+    if (is_file(__DIR__ . '/site.php')) { require_once __DIR__ . '/site.php'; if (function_exists('wm_site_migrate')) wm_site_migrate(); }
     $S = wm_schema();
     $c = [];
     foreach ($S['pages'] as $p) foreach ($p['sections'] as $sec) $c[$sec['k']] = kv_get('c:' . $sec['k'], []);

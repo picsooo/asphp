@@ -226,6 +226,12 @@
      "k": "image",
      "label": "Photo principale",
      "type": "image"
+    },
+    {
+     "k": "videos",
+     "label": "Vidéos de l'événement",
+     "type": "list",
+     "hint": "Collez un lien YouTube, Facebook ou Vimeo par ligne. Elles s'affichent sur la page Vidéos et sur la carte de l'événement."
     }
    ]
   },
@@ -280,6 +286,38 @@
     {
      "k": "legende",
      "label": "Légende"
+    }
+   ]
+  },
+  "videos": {
+   "label": "Vidéos",
+   "icon": "play",
+   "title": "titre",
+   "subtitle": "lien",
+   "fields": [
+    {
+     "k": "titre",
+     "label": "Titre",
+     "required": true
+    },
+    {
+     "k": "lien",
+     "label": "Lien de la vidéo",
+     "type": "url",
+     "required": true,
+     "hint": "Lien YouTube, Facebook ou Vimeo (copiez l'adresse de la vidéo)."
+    },
+    {
+     "k": "evenement",
+     "label": "Événement lié",
+     "type": "ref",
+     "coll": "evenements",
+     "hint": "Facultatif"
+    },
+    {
+     "k": "description",
+     "label": "Description courte",
+     "type": "textarea"
     }
    ]
   }
@@ -621,6 +659,32 @@
    ]
   },
   {
+   "label": "Page Vidéos",
+   "sections": [
+    {
+     "k": "videos_page",
+     "label": "En-tête de la page",
+     "fields": [
+      {
+       "k": "titre",
+       "label": "Titre",
+       "type": "rich"
+      },
+      {
+       "k": "texte",
+       "label": "Texte",
+       "type": "textarea"
+      },
+      {
+       "k": "vide",
+       "label": "Message quand il n'y a pas encore de vidéo",
+       "type": "textarea"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "label": "Page Inscription",
    "sections": [
     {
@@ -707,6 +771,10 @@
   [
    "evenements.html",
    "Événements"
+  ],
+  [
+   "videos.html",
+   "Vidéos"
   ],
   [
    "inscription.html",

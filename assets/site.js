@@ -165,3 +165,29 @@
       .catch(function (err) { alert(err.message && err.message !== 'Failed to fetch' ? err.message : 'Envoi impossible, vérifiez votre connexion et réessayez.'); btn.disabled = false; btn.innerHTML = txt; sending = false; });
   });
 })();
+
+/* Vidéos : lecteur en fenêtre + filtre par événement (?ev=) */
+(function () {
+  function init() {
+    var m = document.querySelector('.vmodal'); if (!m) return;
+    var box = m.querySelector('.vbox'), fr = m.querySelector('iframe'), cap = m.querySelector('.vcap');
+    function close() { m.classList.remove('open'); fr.src = 'about:blank'; document.body.style.overflow = ''; }
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('.vcard'); if (!c) return;
+      var src = c.getAttribute('data-vsrc'); if (!/^https:\/\/(www\.youtube-nocookie\.com|www\.facebook\.com|player\.vimeo\.com)\//.test(src)) return;
+      box.classList.toggle('fb', c.getAttribute('data-kind') === 'facebook');
+      fr.src = src; cap.textContent = c.getAttribute('data-vcap') || '';
+      m.classList.add('open'); document.body.style.overflow = 'hidden';
+    });
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.vclose')) close(); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('open')) close(); });
+    var ev = new URLSearchParams(location.search).get('ev');
+    if (ev) {
+      var cards = [].slice.call(document.querySelectorAll('.vcard')), name = '';
+      cards.forEach(function (c) { if (c.getAttribute('data-ev') === ev) name = c.getAttribute('data-evname'); else c.style.display = 'none'; });
+      if (name) { var f = document.querySelector('.vfilter'); f.hidden = false; f.querySelector('.vf-name').textContent = name; }
+      else cards.forEach(function (c) { c.style.display = ''; });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

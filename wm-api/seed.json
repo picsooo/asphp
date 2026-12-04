@@ -192,6 +192,12 @@
      "cls": ""
     },
     {
+     "label": "Vidéos",
+     "url": "videos.html",
+     "btn": false,
+     "cls": ""
+    },
+    {
      "label": "Contact",
      "url": "index.html#contact",
      "btn": false,
@@ -208,6 +214,11 @@
   "blog_page": {
    "titre": "Nos *actualités*",
    "texte": "Congrès, formations et vie de l'association."
+  },
+  "videos_page": {
+   "titre": "Nos *vidéos*",
+   "texte": "Conférences, ateliers et temps forts de nos événements, en vidéo.",
+   "vide": "Les vidéos de nos congrès et ateliers seront publiées ici très prochainement."
   }
  },
  "items": {
@@ -371,6 +382,7 @@
     "seo": ""
    }
   ],
-  "_pages": []
+  "_pages": [],
+  "videos": []
  }
 }

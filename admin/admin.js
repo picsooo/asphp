@@ -8,6 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const img = k => !k ? '' : /^(https?:|data:)/.test(k) ? k : '../' + k;
 const dt = t => new Date(t * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const I = {
+  play: '<rect x="2.5" y="5" width="15" height="14" rx="2"/><path d="M17.5 10l4-2.5v9l-4-2.5"/>',
   dash: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .8 3.2 2.6 3.5 5.4"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
   img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>', page: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
@@ -33,6 +34,7 @@ const toast = (m, err) => { const t = $('#toast'); t.textContent = m; t.classNam
 const run = async (fn, ok) => { try { const r = await fn(); if (ok) toast(ok); return r; } catch (e) { toast(e.message, 1); e.shown = 1; throw e; } };
 const upload = async f => { const fd = new FormData(); fd.append('f', f); return (await api('upload', fd)).path; };
 
+const ytThumb = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/); return m ? `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg` : ''; };
 const S = { user: null, schema: null, view: 'dash', maquette: true, refs: {} };
 
 // ------------------------------------------------------------------ Structure
@@ -261,7 +263,7 @@ async function vColl(k) {
   const { items } = await api('items', null, `&c=${k}`);
   $('#main').innerHTML = head(esc(C.label), `<button class="btn" id="add" aria-label="Ajouter">${ic('plus')}<span class="tl">Ajouter</span></button>`) + `
    <p class="hint" style="margin-bottom:12px">Faites glisser ⠿ pour changer l'ordre d'affichage. Cliquez sur une ligne pour la modifier.</p>
-   <div class="items" id="its">${items.map(it => `<div class="it ${+it._active ? '' : 'off'}" draggable="true" data-id="${it._id}"><span class="h">⠿</span>${C.image && it[C.image] ? `<img class="thumb" src="${img(it[C.image])}" alt="">` : `<span class="thumb" style="display:grid;place-items:center;background:#f2f4f7;border-radius:6px">${ic(C.icon)}</span>`}
+   <div class="items" id="its">${items.map(it => `<div class="it ${+it._active ? '' : 'off'}" draggable="true" data-id="${it._id}"><span class="h">⠿</span>${C.image && it[C.image] ? `<img class="thumb" src="${img(it[C.image])}" alt="">` : ytThumb(it.lien) ? `<img class="thumb" src="${ytThumb(it.lien)}" alt="">` : `<span class="thumb" style="display:grid;place-items:center;background:#f2f4f7;border-radius:6px">${ic(C.icon)}</span>`}
     <span><b>${esc(it[C.title] || '(sans titre)')}</b>${C.subtitle && it[C.subtitle] ? `<div class="muted small">${esc(it[C.subtitle])}</div>` : ''}</span>${+it._active ? '' : '<span class="pill">Masqué</span>'}</div>`).join('') || '<div class="card empty">Aucun élément.</div>'}</div>`;
   $('#add').onclick = () => editItem(k, null);
   let drag;

@@ -1,4 +1,34 @@
 <?php
+
+/** Lien vidéo (YouTube, Facebook, Vimeo) -> lecteur intégré. Tout autre lien est ignoré. */
+function wm_video(string $url): ?array {
+    $url = trim($url);
+    if ($url === '' || !preg_match('~^https?://~i', $url)) return null;
+    $host = strtolower(preg_replace('/^(www\.|m\.|web\.)/', '', (string)parse_url($url, PHP_URL_HOST)));
+    if (in_array($host, ['youtube.com', 'youtu.be', 'youtube-nocookie.com'], true)
+        && preg_match('~(?:youtu\.be/|v=|embed/|shorts/|live/)([A-Za-z0-9_-]{11})~', $url, $m))
+        return ['src' => 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0', 'thumb' => 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg', 'kind' => 'youtube'];
+    if (in_array($host, ['facebook.com', 'fb.watch'], true))
+        return ['src' => 'https://www.facebook.com/plugins/video.php?autoplay=1&show_text=false&href=' . rawurlencode($url), 'thumb' => '', 'kind' => 'facebook'];
+    if (in_array($host, ['vimeo.com', 'player.vimeo.com'], true) && preg_match('~vimeo\.com/(?:video/)?(\d{5,12})~', $url, $m))
+        return ['src' => 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1', 'thumb' => '', 'kind' => 'vimeo'];
+    return null;
+}
+
+/** Ajouts ponctuels aux sites déjà en ligne (exécutés une seule fois). */
+function wm_site_migrate(): void {
+    if (kv_get('m:videos1')) return;
+    $menu = kv_get('c:_menu', ['items' => []]);
+    $urls = array_column($menu['items'] ?? [], 'url');
+    if (!in_array('videos.html', $urls, true)) {
+        $pos = array_search('index.html#galerie', $urls, true);
+        $pos = $pos === false ? max(0, count($urls) - 1) : $pos + 1;
+        array_splice($menu['items'], $pos, 0, [['label' => 'Vidéos', 'url' => 'videos.html', 'btn' => false, 'cls' => '']]);
+        kv_set('c:_menu', $menu);
+    }
+    if (!kv_get('c:videos_page')) kv_set('c:videos_page', ['titre' => 'Nos *vidéos*', 'texte' => 'Conférences, ateliers et temps forts de nos événements, en vidéo.', 'vide' => 'Les vidéos de nos congrès et ateliers seront publiées ici très prochainement.']);
+    kv_set('m:videos1', 1);
+}
 // Calculs propres au site ASPHP (libellés des événements, couleurs des thématiques)
 function wm_site_compute(array &$d): void {
     $mois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -23,6 +53,27 @@ function wm_site_compute(array &$d): void {
         $e['choice_small'] = $e['d_long'] . ($e['lieu'] ? ' · ' . $e['lieu'] : '') . ($e['inscriptions'] === 'limitees' ? ' · places limitées' : ($e['inscriptions'] === 'pre' ? ' · pré-inscription' : ''));
     }
     unset($e);
+    // Vidéos : rubrique + vidéos ajoutées dans chaque événement
+    $all = []; $evs = [];
+    foreach ($d['l']['evenements'] as $e) $evs[$e['id']] = $e;
+    foreach ($d['l']['videos'] ?? [] as $v) {
+        $p = wm_video((string)($v['lien'] ?? '')); if (!$p) continue;
+        $ev = $evs[$v['evenement'] ?? ''] ?? null;
+        $all[] = $p + ['titre' => $v['titre'] ?? '', 'description' => $v['description'] ?? '', 'ev' => $ev['id'] ?? '', 'ev_titre' => $ev['court'] ?? '', 'ev_date' => $ev['d_pill'] ?? ''];
+    }
+    foreach ($d['l']['evenements'] as &$e) {
+        $n = 0;
+        foreach ((array)($e['videos'] ?? []) as $u) { $p = wm_video((string)$u); if (!$p) continue; $n++; $all[] = $p + ['titre' => $e['court'] . (count((array)$e['videos']) > 1 ? ' — vidéo ' . $n : ''), 'description' => '', 'ev' => $e['id'], 'ev_titre' => $e['court'], 'ev_date' => $e['d_pill']]; }
+        $e['vids_count'] = count(array_filter($all, fn($x) => $x['ev'] === $e['id']));
+        $e['has_vids'] = $e['vids_count'] > 0;
+        unset($e['videos']);
+    }
+    unset($e);
+    foreach ($all as $i => &$v) { $v['n'] = $i; $v['has_thumb'] = $v['thumb'] !== ''; }
+    unset($v);
+    $d['l']['videos_all'] = $all;
+    $d['c']['videos_count'] = count($all);
+    unset($d['l']['videos']);
     $col = ['bile' => '#3a9b68', 'pancreas' => '#d6a92b', 'foie' => '#b24a2a'];
     foreach ($d['l']['themes'] as $i => &$t) { $t['n'] = str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT); $t['couleur'] = $col[$t['organe']] ?? '#3a9b68'; }
     unset($t);
