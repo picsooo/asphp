@@ -44,6 +44,7 @@
     var a;
     if ((a = el.getAttribute('data-wm-if')) && !test(a, item)) { el.remove(); return false; }
     if ((a = el.getAttribute('data-wm-ifnot')) && test(a, item)) { el.remove(); return false; }
+    if (a && el.hasAttribute('hidden')) el.removeAttribute('hidden');
     if ((a = el.getAttribute('data-wm')) != null) { var v = get(a, item); if (v != null) el.textContent = v; }
     if ((a = el.getAttribute('data-wm-rich')) != null) { var r = get(a, item); if (r != null) el.innerHTML = rich(r); }
     if ((a = el.getAttribute('data-wm-lines')) != null) {
