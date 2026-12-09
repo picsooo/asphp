@@ -17,6 +17,7 @@ function wm_video(string $url): ?array {
 
 /** Ajouts ponctuels aux sites déjà en ligne (exécutés une seule fois). */
 function wm_site_migrate(): void {
+    if (!kv_get('m:live1')) { kv_set('set:maquette', false); kv_set('m:live1', 1); } // site payé : mise en production, plus de filigrane
     wm_site_migrate2();
     if (kv_get('m:videos1')) return;
     $menu = kv_get('c:_menu', ['items' => []]);
