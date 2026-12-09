@@ -108,3 +108,17 @@ function wm_site_compute(array &$d): void {
     unset($t);
     $d['c']['themes_count'] = count($d['l']['themes']);
 }
+
+/** Questions en plus du formulaire d'inscription : d'abord celles de la page Inscription, puis celles de l'événement. */
+function wm_extra_questions(string $form, string $ev): array {
+    if ($form !== 'inscription') return [];
+    $rows = (array)((kv_get('c:inscription_page', []) ?: [])['questions'] ?? []);
+    if ($ev !== '') foreach (items('evenements') as $it) if ($it['id'] === $ev) $rows = array_merge($rows, (array)($it['questions'] ?? []));
+    $out = [];
+    foreach ($rows as $r) {
+        $q = trim((string)($r['q'] ?? '')); if ($q === '') continue;
+        $choix = array_values(array_filter(array_map('trim', explode(';', (string)($r['choix'] ?? ''))), 'strlen'));
+        $out[] = ['q' => $q, 't' => (string)($r['t'] ?? 'texte'), 'choix' => $choix, 'req' => ($r['req'] ?? '') === 'oui'];
+    }
+    return $out;
+}

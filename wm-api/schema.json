@@ -262,6 +262,68 @@
      "label": "Programme en PDF",
      "type": "pdf",
      "hint": "Facultatif : le PDF est proposé en téléchargement sur le site."
+    },
+    {
+     "k": "questions",
+     "label": "Questions en plus dans le formulaire d'inscription (cet événement seulement)",
+     "type": "rows",
+     "hint": "Ces cases s'ajoutent au formulaire uniquement pour cet événement, après « Établissement / Wilaya ». Pour une « Liste de choix », écrivez les choix séparés par ; (ex. : Matin ; Après-midi).",
+     "fields": [
+      {
+       "k": "q",
+       "label": "Question"
+      },
+      {
+       "k": "t",
+       "label": "Type de réponse",
+       "type": "select",
+       "options": [
+        [
+         "texte",
+         "Texte court"
+        ],
+        [
+         "long",
+         "Texte long"
+        ],
+        [
+         "choix",
+         "Liste de choix"
+        ],
+        [
+         "oui",
+         "Oui / Non"
+        ],
+        [
+         "nombre",
+         "Nombre"
+        ],
+        [
+         "date",
+         "Date"
+        ]
+       ]
+      },
+      {
+       "k": "choix",
+       "label": "Choix (séparés par ;)"
+      },
+      {
+       "k": "req",
+       "label": "Obligatoire ?",
+       "type": "select",
+       "options": [
+        [
+         "non",
+         "Non"
+        ],
+        [
+         "oui",
+         "Oui"
+        ]
+       ]
+      }
+     ]
     }
    ]
   },
@@ -777,6 +839,68 @@
        "k": "statuts",
        "label": "Choix « Statut » du participant",
        "type": "list"
+      },
+      {
+       "k": "questions",
+       "label": "Questions en plus dans le formulaire (tous les événements)",
+       "type": "rows",
+       "hint": "Ces cases s'ajoutent au formulaire pour tous les événements, après « Établissement / Wilaya ». Pour une « Liste de choix », écrivez les choix séparés par ; (ex. : Oui ; Non ; Peut-être).",
+       "fields": [
+        {
+         "k": "q",
+         "label": "Question"
+        },
+        {
+         "k": "t",
+         "label": "Type de réponse",
+         "type": "select",
+         "options": [
+          [
+           "texte",
+           "Texte court"
+          ],
+          [
+           "long",
+           "Texte long"
+          ],
+          [
+           "choix",
+           "Liste de choix"
+          ],
+          [
+           "oui",
+           "Oui / Non"
+          ],
+          [
+           "nombre",
+           "Nombre"
+          ],
+          [
+           "date",
+           "Date"
+          ]
+         ]
+        },
+        {
+         "k": "choix",
+         "label": "Choix (séparés par ;)"
+        },
+        {
+         "k": "req",
+         "label": "Obligatoire ?",
+         "type": "select",
+         "options": [
+          [
+           "non",
+           "Non"
+          ],
+          [
+           "oui",
+           "Oui"
+          ]
+         ]
+        }
+       ]
       },
       {
        "k": "ok_titre",

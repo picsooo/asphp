@@ -127,6 +127,34 @@
     form.addEventListener('reset', function () { file = null; drop.innerHTML = label; });
   }
 
+  // Questions en plus (réglées dans l'admin : page Inscription + fiche de l'événement)
+  var xbox = $('.wm-extra', form), xq = [];
+  var escH = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function extraQs() {
+    var rows = [].concat((W && W.c && W.c.inscription_page && W.c.inscription_page.questions) || []);
+    var e = $('[name=ev]:checked', form), id = e ? e.value : '';
+    ((W && W.l && W.l.evenements) || []).forEach(function (it) { if (it.id === id) rows = rows.concat(it.questions || []); });
+    return rows.filter(function (r) { return r && String(r.q || '').trim(); }).map(function (r) {
+      return { q: String(r.q).trim(), t: r.t || 'texte', req: r.req === 'oui', choix: String(r.choix || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean) };
+    });
+  }
+  function drawExtra() {
+    if (!xbox) return;
+    var old = {}; $$('[data-q]', xbox).forEach(function (i) { old[i.getAttribute('data-q')] = i.value; });
+    xq = extraQs();
+    xbox.style.display = xq.length ? '' : 'none';
+    xbox.innerHTML = xq.map(function (q, i) {
+      var n = 'x_' + i, rq = q.req ? ' required' : '', lab = '<label>' + escH(q.q) + (q.req ? ' *' : '') + '</label>', a = ' name="' + n + '" data-q="' + escH(q.q) + '"' + rq;
+      var inp = q.t === 'long' ? '<textarea' + a + ' rows="3"></textarea>'
+        : q.t === 'choix' ? '<select' + a + '><option value="">Sélectionner</option>' + q.choix.map(function (c) { return '<option>' + escH(c) + '</option>'; }).join('') + '</select>'
+        : q.t === 'oui' ? '<select' + a + '><option value="">Sélectionner</option><option>Oui</option><option>Non</option></select>'
+        : '<input' + a + ' type="' + (q.t === 'nombre' ? 'number' : q.t === 'date' ? 'date' : 'text') + '">';
+      return '<div class="field' + (q.t === 'long' ? ' full' : '') + '">' + lab + inp + '</div>';
+    }).join('');
+    $$('[data-q]', xbox).forEach(function (i) { var v = old[i.getAttribute('data-q')]; if (v != null) i.value = v; });
+  }
+  $$('[name=ev]', form).forEach(function (r) { r.addEventListener('change', drawExtra); }); drawExtra();
+
   var val = function (n) { var e = form.elements[n]; return e ? (e.value || '').trim() : ''; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function recap() {
@@ -135,6 +163,7 @@
       ['Statut', val('statut') + (val('spec') ? ' — ' + val('spec') : '')], ['Établissement', val('etab')],
       ['Participation', t === 'communicant' ? 'Communicant' + (file ? ' (résumé joint)' : '') : 'Auditeur']];
     if (t === 'communicant') rows.push(['Communication', val('titre') + ' · ' + val('fmt')]);
+    xq.forEach(function (q, i) { var v = val('x_' + i); if (v) rows.push([q.q, v]); });
     $('.recap', form).innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
   }
 
@@ -158,6 +187,7 @@
       var el = n === 'ev' || n === 'type' ? $('[name=' + n + ']:checked', form) : form.elements[n];
       fd.append(n, el ? el.value : '');
     });
+    xq.forEach(function (q, i) { fd.append('x_' + i, val('x_' + i)); });
     if (file && ($('[name=type]:checked', form) || {}).value === 'communicant') fd.append('abstract', file);
     fetch(BASE + 'wm-api/submit.php', { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })

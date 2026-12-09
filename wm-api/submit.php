@@ -31,6 +31,19 @@ foreach ($F['fields'] as $f) {
     $data[$f['k']] = mb_substr($v, 0, 2000);
 }
 
+// Questions en plus (réglées dans l'admin : page Inscription + fiche de l'événement)
+if (is_file(__DIR__ . '/site.php')) { require_once __DIR__ . '/site.php'; }
+if (function_exists('wm_extra_questions')) {
+    $extra = [];
+    foreach (wm_extra_questions($name, (string)($data['ev'] ?? '')) as $i => $q) {
+        $v = trim((string)($_POST['x_' . $i] ?? ''));
+        if ($q['req'] && $v === '') fail('Champ obligatoire : ' . $q['q']);
+        if ($v !== '' && $q['t'] === 'choix' && $q['choix'] && !in_array($v, $q['choix'], true)) fail('Choix invalide : ' . $q['q']);
+        if ($v !== '') $extra[] = [$q['q'], mb_substr($v, 0, 2000)];
+    }
+    if ($extra) $data['_extra'] = $extra;
+}
+
 $file = null; $fileName = null;
 if (!empty($F['file']) && !empty($_FILES[$F['file']['k']]) && $_FILES[$F['file']['k']]['error'] !== UPLOAD_ERR_NO_FILE) {
     $u = $_FILES[$F['file']['k']];

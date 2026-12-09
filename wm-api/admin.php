@@ -184,12 +184,12 @@ case 'csv': {
     header('Content-Disposition: attachment; filename="' . $f . '-' . date('Y-m-d') . '.csv"');
     $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
     $st = array_column($F['statuses'], 1, 0);
-    fputcsv($o, array_merge(['Référence', 'Date', 'Statut'], array_map(fn($x) => $x['label'], $F['fields']), ['Fichier joint', 'Note']), ';');
+    fputcsv($o, array_merge(['Référence', 'Date', 'Statut'], array_map(fn($x) => $x['label'], $F['fields']), ['Questions en plus', 'Fichier joint', 'Note']), ';');
     $s = $pdo->prepare('SELECT * FROM wm_subs WHERE form=? ORDER BY created DESC'); $s->execute([$f]);
     foreach ($s as $r) {
         $d = json_decode($r['data'], true);
         fputcsv($o, array_merge([$r['ref'], date('d/m/Y H:i', (int)$r['created']), $st[$r['status']] ?? $r['status']],
-            array_map(fn($x) => $d[$x['k'] . '_label'] ?? $d[$x['k']] ?? '', $F['fields']), [$r['file_name'] ? 'oui' : '', $r['note']]), ';');
+            array_map(fn($x) => $d[$x['k'] . '_label'] ?? $d[$x['k']] ?? '', $F['fields']), [implode(' | ', array_map(fn($e) => $e[0] . ' : ' . $e[1], $d['_extra'] ?? [])), $r['file_name'] ? 'oui' : '', $r['note']]), ';');
     }
     exit;
 }
