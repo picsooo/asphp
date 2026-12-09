@@ -119,7 +119,7 @@ function fieldHTML(f, v) {
     case 'rows': {
       const cols = f.fields.map(() => '1fr').join(' ') + ' 30px';
       const cell = (sf, val) => `<label class="ml"><small>${esc(sf.label)}</small>${sf.type === 'textarea' ? `<textarea class="inp" data-sk="${sf.k}" placeholder="${esc(sf.label)}" style="min-height:42px">${esc(val)}</textarea>` : sf.type === 'select' ? `<select class="inp" data-sk="${sf.k}">${sf.options.map(([ok, ol]) => `<option value="${esc(ok)}" ${String(val ?? '') === ok ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select>` : `<input class="inp" data-sk="${sf.k}" ${sf.type === 'number' ? 'type="number" step="any" inputmode="decimal"' : ''} placeholder="${esc(sf.label)}" value="${esc(val ?? '')}">`}</label>`;
-      const row = r => `<div class="row srow" style="--cols:${cols}">${f.fields.map(sf => cell(sf, r[sf.k])).join('')}<button type="button" class="del">×</button></div>`;
+      const row = r => `<div class="row srow" style="--cols:${cols}">${f.fields.map(sf => cell(sf, sf.k === 't' && !r.t && String(r.choix || '').trim() ? 'choix' : r[sf.k])).join('')}<button type="button" class="del">×</button></div>`;
       inner = `<div class="rows" data-rowsf>${(v || []).map(row).join('')}</div><button type="button" class="btn ghost sm" data-addr style="margin-top:8px">${ic('plus')}Ajouter une ligne</button><template>${row({})}</template>`;
       break;
     }
@@ -278,10 +278,12 @@ async function vColl(k) {
   await loadRefs(C.fields);
   const { items } = await api('items', null, `&c=${k}`);
   $('#main').innerHTML = head(esc(C.label), `<button class="btn" id="add" aria-label="Ajouter">${ic('plus')}<span class="tl">Ajouter</span></button>`) + `
+   ${k === 'evenements' ? `<div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>Lien du formulaire d'inscription</b><div class="muted small">À partager (WhatsApp, Facebook, e-mail…). Chaque événement a aussi son propre lien : bouton « Copier le lien » sur sa ligne.</div></span><button class="btn sm" data-cplink="inscription.html">Copier le lien</button></div>` : ''}
    <p class="hint" style="margin-bottom:12px">Faites glisser ⠿ pour changer l'ordre d'affichage. Cliquez sur une ligne pour la modifier.</p>
    <div class="items" id="its">${items.map(it => `<div class="it ${+it._active ? '' : 'off'}" draggable="true" data-id="${it._id}"><span class="h">⠿</span>${C.image && it[C.image] ? `<img class="thumb" src="${img(it[C.image])}" alt="">` : ytThumb(it.lien) ? `<img class="thumb" src="${ytThumb(it.lien)}" alt="">` : `<span class="thumb" style="display:grid;place-items:center;background:#f2f4f7;border-radius:6px">${ic(C.icon)}</span>`}
-    <span><b>${esc(it[C.title] || '(sans titre)')}</b>${C.subtitle && it[C.subtitle] ? `<div class="muted small">${esc(it[C.subtitle])}</div>` : ''}</span>${+it._active ? '' : '<span class="pill">Masqué</span>'}</div>`).join('') || '<div class="card empty">Aucun élément.</div>'}</div>`;
+    <span><b>${esc(it[C.title] || '(sans titre)')}</b>${C.subtitle && it[C.subtitle] ? `<div class="muted small">${esc(it[C.subtitle])}</div>` : ''}</span>${+it._active ? '' : '<span class="pill">Masqué</span>'}${k === 'evenements' && it.id ? `<button class="btn ghost sm" data-cplink="inscription.html?ev=${esc(encodeURIComponent(it.id))}">Copier le lien</button>` : ''}</div>`).join('') || '<div class="card empty">Aucun élément.</div>'}</div>`;
   $('#add').onclick = () => editItem(k, null);
+  $$('[data-cplink]').forEach(b => b.onclick = e => { e.stopPropagation(); copyLink(b.dataset.cplink); });
   let drag;
   $$('.it').forEach(el => {
     el.onclick = () => editItem(k, items.find(i => i._id == el.dataset.id));
@@ -332,6 +334,11 @@ async function vPages() {
    ${rows.length ? `<div class="tw"><table class="t m-pages"><thead><tr><th>Page</th><th>Adresse</th><th>Blocs</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => `<tr class="cl" data-id="${p._id}"><td class="c-num"><b>${esc(p.titre)}</b></td><td class="small muted c-f">page.html?p=${esc(p.slug)}</td><td class="c-f small muted" data-l="Blocs : ">${(p.blocks || []).length}</td><td class="c-st">${p.published ? '<span class="pill ok">Publiée</span>' : '<span class="pill">Brouillon</span>'}</td><td class="r c-x"><a class="btn ghost sm" target="_blank" href="${esc(siteUrl('page.html?p=' + p.slug))}" onclick="event.stopPropagation()">Voir ↗</a></td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucune page pour le moment. Cliquez sur « Nouvelle page ».</div>'}`;
   $('#add').onclick = () => editPage(null);
   $$('tr.cl').forEach(tr => tr.onclick = () => editPage(rows.find(r => r._id == tr.dataset.id)));
+}
+async function copyLink(u) {
+  const url = new URL(siteUrl(u), location.href).href;
+  try { await navigator.clipboard.writeText(url); toast('Lien copié : ' + url); }
+  catch (e) { prompt('Copiez ce lien :', url); }
 }
 const siteUrl = u => (S.schema.site_url || '../index.html').replace(/[^/]*$/, '') + u;
 function editPage(p0) {

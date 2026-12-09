@@ -118,7 +118,9 @@ function wm_extra_questions(string $form, string $ev): array {
     foreach ($rows as $r) {
         $q = trim((string)($r['q'] ?? '')); if ($q === '') continue;
         $choix = array_values(array_filter(array_map('trim', explode(';', (string)($r['choix'] ?? ''))), 'strlen'));
-        $out[] = ['q' => $q, 't' => (string)($r['t'] ?? 'texte'), 'choix' => $choix, 'req' => ($r['req'] ?? '') === 'oui'];
+        $t = trim((string)($r['t'] ?? ''));
+        if ($choix && !in_array($t, ['choix', 'oui', 'long', 'nombre', 'date'], true)) $t = 'choix';
+        $out[] = ['q' => $q, 't' => $t !== '' ? $t : 'texte', 'choix' => $choix, 'req' => in_array(mb_strtolower(trim((string)($r['req'] ?? ''))), ['oui', 'yes'], true)];
     }
     return $out;
 }

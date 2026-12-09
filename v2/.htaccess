@@ -1,0 +1,6 @@
+# Les pages se mettent à jour dès qu'on modifie le site
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

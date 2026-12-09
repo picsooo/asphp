@@ -135,7 +135,9 @@
     var e = $('[name=ev]:checked', form), id = e ? e.value : '';
     ((W && W.l && W.l.evenements) || []).forEach(function (it) { if (it.id === id) rows = rows.concat(it.questions || []); });
     return rows.filter(function (r) { return r && String(r.q || '').trim(); }).map(function (r) {
-      return { q: String(r.q).trim(), t: r.t || 'texte', req: r.req === 'oui', choix: String(r.choix || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean) };
+      var ch = String(r.choix || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean), t = String(r.t || '').trim();
+      if (ch.length && t !== 'choix' && t !== 'oui' && t !== 'long' && t !== 'nombre' && t !== 'date') t = 'choix';
+      return { q: String(r.q).trim(), t: t || 'texte', req: String(r.req || '').trim().toLowerCase() === 'oui', choix: ch };
     });
   }
   function drawExtra() {
