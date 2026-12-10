@@ -1,8 +1,16 @@
 {
-  "trailingSlash": true,
+  "redirects": [
+    { "source": "/wm-api/:path*", "destination": "https://demo.webminds.dz/asphp/wm-api/:path*", "permanent": false },
+    { "source": "/uploads/:path*", "destination": "https://demo.webminds.dz/asphp/uploads/:path*", "permanent": false },
+    { "source": "/admin", "destination": "https://demo.webminds.dz/asphp/admin/", "permanent": false },
+    { "source": "/admin/:path*", "destination": "https://demo.webminds.dz/asphp/admin/:path*", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "https://demo.webminds.dz/asphp/index.html" },
-    { "source": "/admin/", "destination": "https://demo.webminds.dz/asphp/admin/index.html" },
-    { "source": "/:path*", "destination": "https://demo.webminds.dz/asphp/:path*" }
+    { "source": "/", "destination": "/v2/index.html" },
+    { "source": "/:page([a-z0-9-]+\\.html)", "destination": "/v2/:page" },
+    { "source": "/style.css", "destination": "/v2/style.css" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
   ]
 }
