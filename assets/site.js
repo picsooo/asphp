@@ -191,7 +191,7 @@
     });
     xq.forEach(function (q, i) { fd.append('x_' + i, val('x_' + i)); });
     if (file && ($('[name=type]:checked', form) || {}).value === 'communicant') fd.append('abstract', file);
-    fetch(BASE + 'wm-api/submit.php', { method: 'POST', body: fd })
+    fetch((/(^|\.)asphp-constantine\.asso\.dz$/.test(location.hostname) ? 'https://demo.webminds.dz/asphp/' : BASE) + 'wm-api/submit.php', { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (r) { if (!r.ok) throw new Error(r.error || 'Erreur'); done(r.ref); })
       .catch(function (err) { alert(err.message && err.message !== 'Failed to fetch' ? err.message : 'Envoi impossible, vérifiez votre connexion et réessayez.'); btn.disabled = false; btn.innerHTML = txt; sending = false; });

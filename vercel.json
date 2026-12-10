@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "https://demo.webminds.dz/asphp/" },
+    { "source": "/:path*", "destination": "https://demo.webminds.dz/asphp/:path*" }
+  ]
+}

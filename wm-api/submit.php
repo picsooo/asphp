@@ -1,6 +1,10 @@
 <?php
 // Réception des formulaires du site (inscriptions, contact…) définis dans schema.json
 require __DIR__ . '/lib.php';
+// Le domaine asphp-constantine.asso.dz passe par un relais (Vercel) : les inscriptions sont envoyées directement ici
+$o = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (preg_match('~^https://(www\.)?asphp-constantine\.asso\.dz$~', $o)) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { header('Access-Control-Allow-Methods: POST'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Méthode non autorisée', 405);
 
 $dir = dirname(wm_cfg()['sqlite_file']);
