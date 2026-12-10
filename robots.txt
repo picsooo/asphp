@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /wm-api/
+Sitemap: https://asphp-constantine.asso.dz/sitemap.xml

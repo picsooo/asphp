@@ -4,3 +4,10 @@
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
+
+# L'ancienne adresse demo.webminds.dz ne doit pas apparaître sur Google (doublon du vrai domaine)
+<IfModule mod_headers.c>
+  <If "%{HTTP_HOST} =~ /webminds\.dz$/">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </If>
+</IfModule>
