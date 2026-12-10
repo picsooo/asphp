@@ -187,6 +187,7 @@
     fd.append('_form', 'inscription');
     ['ev', 'nom', 'prenom', 'email', 'tel', 'statut', 'spec', 'etab', 'type', 'titre', 'theme', 'fmt'].forEach(function (n) {
       var el = n === 'ev' || n === 'type' ? $('[name=' + n + ']:checked', form) : form.elements[n];
+      if (/^(titre|theme|fmt)$/.test(n) && ($('[name=type]:checked', form) || {}).value !== 'communicant') return;
       fd.append(n, el ? el.value : '');
     });
     xq.forEach(function (q, i) { fd.append('x_' + i, val('x_' + i)); });

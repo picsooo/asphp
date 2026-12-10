@@ -95,15 +95,24 @@
      "required": true,
      "if": {
       "type": "communicant"
+     },
+     "when": {
+      "type": "communicant"
      }
     },
     {
      "k": "theme",
-     "label": "Thème"
+     "label": "Thème",
+     "when": {
+      "type": "communicant"
+     }
     },
     {
      "k": "fmt",
-     "label": "Format"
+     "label": "Format",
+     "when": {
+      "type": "communicant"
+     }
     }
    ],
    "file": {

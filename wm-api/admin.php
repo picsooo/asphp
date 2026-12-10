@@ -189,7 +189,7 @@ case 'csv': {
     foreach ($s as $r) {
         $d = json_decode($r['data'], true);
         fputcsv($o, array_merge([$r['ref'], date('d/m/Y H:i', (int)$r['created']), $st[$r['status']] ?? $r['status']],
-            array_map(fn($x) => $d[$x['k'] . '_label'] ?? $d[$x['k']] ?? '', $F['fields']), [implode(' | ', array_map(fn($e) => $e[0] . ' : ' . $e[1], $d['_extra'] ?? [])), $r['file_name'] ? 'oui' : '', $r['note']]), ';');
+            array_map(fn($x) => (!empty($x['when']) && count(array_filter(array_keys($x['when']), fn($w) => ($d[$w] ?? '') !== $x['when'][$w]))) ? '' : ($d[$x['k'] . '_label'] ?? $d[$x['k']] ?? ''), $F['fields']), [implode(' | ', array_map(fn($e) => $e[0] . ' : ' . $e[1], $d['_extra'] ?? [])), $r['file_name'] ? 'oui' : '', $r['note']]), ';');
     }
     exit;
 }

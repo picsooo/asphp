@@ -21,6 +21,8 @@ if (!empty($_POST['_hp'])) json_out(['ok' => true, 'ref' => '—']); // anti-rob
 
 $data = [];
 foreach ($F['fields'] as $f) {
+    // Champ réservé à un cas (ex. Thème/Format pour les communicants) : ignoré sinon
+    if (!empty($f['when'])) foreach ($f['when'] as $ik => $iv) if ((string)($_POST[$ik] ?? '') !== (string)$iv) continue 2;
     $v = trim((string)($_POST[$f['k']] ?? ''));
     $need = !empty($f['required']);
     if ($need && !empty($f['if'])) foreach ($f['if'] as $ik => $iv) if ((string)($_POST[$ik] ?? '') !== (string)$iv) $need = false;
