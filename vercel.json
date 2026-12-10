@@ -1,6 +1,8 @@
 {
+  "trailingSlash": false,
   "rewrites": [
-    { "source": "/", "destination": "https://demo.webminds.dz/asphp/" },
+    { "source": "/", "destination": "https://demo.webminds.dz/asphp/index.html" },
+    { "source": "/admin", "destination": "https://demo.webminds.dz/asphp/admin/index.html" },
     { "source": "/:path*", "destination": "https://demo.webminds.dz/asphp/:path*" }
   ]
 }
