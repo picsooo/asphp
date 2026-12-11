@@ -31,7 +31,10 @@ foreach ($F['fields'] as $f) {
     if ($v !== '' && ($f['type'] ?? '') === 'tel' && !preg_match('/^\+?[0-9 .\-]{8,20}$/', $v)) fail('Téléphone invalide');
     if (($f['type'] ?? '') === 'ref' && $v !== '') {
         $ok = false;
-        foreach (items($f['coll']) as $it) if ($it['id'] === $v) { $ok = true; $data[$f['k'] . '_label'] = $it[$f['label_field'] ?? 'titre'] ?? $v; }
+        foreach (items($f['coll']) as $it) if ($it['id'] === $v) {
+            $ok = true; $data[$f['k'] . '_label'] = $it[$f['label_field'] ?? 'titre'] ?? $v;
+            if ($f['coll'] === 'evenements' && (($it['statut'] ?? '') === 'realise' || ($it['inscriptions'] ?? '') === 'fermees')) fail('Les inscriptions pour cet événement sont clôturées.');
+        }
         if (!$ok) fail('Choix invalide : ' . $f['label']);
     }
     $data[$f['k']] = mb_substr($v, 0, 2000);

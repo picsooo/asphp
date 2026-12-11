@@ -71,9 +71,32 @@
     addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
   }
 
+  // Aucune inscription ouverte : on retire les boutons « S'inscrire »
+  var EVL = (W && W.l && W.l.evenements) || null;
+  var OPEN = !EVL || EVL.some(function (e) { return e.can_register; });
+  if (!OPEN) {
+    $$('a[href*="inscription.html"]').forEach(function (a) {
+      if (a.classList.contains('btn') || a.closest('.nav') || (a.closest('footer') && /[?&]ev=/.test(a.getAttribute('href')))) a.style.display = 'none';
+    });
+  }
+
   // Formulaire d'inscription en 4 étapes
   var form = $('#reg');
   if (!form) return;
+  if (!OPEN) {
+    var ip = (W && W.c && W.c.inscription_page) || {};
+    var esc0 = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var box = d.createElement('div');
+    box.className = 'reg-ok reg-closed';
+    box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>' +
+      '<h3>' + esc0(ip.ferme_titre || 'Inscriptions clôturées') + '</h3>' +
+      '<p style="color:var(--mute);margin-top:14px">' + esc0(ip.ferme_texte || 'Les inscriptions sont actuellement clôturées. Suivez nos prochains événements sur cette page.').replace(/\n/g, '<br>') + '</p>' +
+      '<a href="evenements.html" class="btn" style="margin-top:24px">Voir les événements</a>';
+    form.hidden = true;
+    var stp = $('.stepper'); if (stp) stp.style.display = 'none';
+    form.parentNode.insertBefore(box, form);
+    return;
+  }
   var steps = $$('.step', form), lis = $$('.stepper li'), cur = 0;
   var ev = new URLSearchParams(location.search).get('ev');
   if (ev) { var r = $('[name=ev][value="' + ev + '"]', form); if (r) r.checked = true; }
@@ -88,6 +111,7 @@
   var valid = function (step) {
     var ok = true;
     $$('.field,.choices,.check', step).forEach(function (w) { w.classList.remove('err'); });
+    if (step === steps[0] && !$('[name=ev]:checked', form)) { var ch = $('.choices', step); if (ch) ch.classList.add('err'); return false; }
     $$('[required]', step).forEach(function (inp) {
       if (inp.closest('[hidden]')) return;
       var good = inp.type === 'radio' ? !!$('[name="' + inp.name + '"]:checked', form) : inp.type === 'checkbox' ? inp.checked : inp.checkValidity() && inp.value.trim() !== '';

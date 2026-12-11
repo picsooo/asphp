@@ -829,6 +829,16 @@
        "type": "textarea"
       },
       {
+       "k": "ferme_titre",
+       "label": "Inscriptions clôturées — titre",
+       "type": "text"
+      },
+      {
+       "k": "ferme_texte",
+       "label": "Inscriptions clôturées — message affiché quand aucun événement n'est ouvert",
+       "type": "textarea"
+      },
+      {
        "k": "infos",
        "label": "Informations pratiques",
        "type": "rows",
